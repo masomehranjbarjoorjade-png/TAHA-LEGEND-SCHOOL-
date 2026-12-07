@@ -260,4 +260,16 @@ function useNameTicket(){if(!profile)return;if((state.nameTickets||0)<1){alert('
  $("studyStart").addEventListener("click",start);$("studyPause").addEventListener("click",pause);$("studyFinish").addEventListener("click",finish);
  window.addEventListener("player-account-changed",()=>{pause();elapsed=0;updateClock();render()});
  render();
-})();</script></body></html>
+})();</script>
+<style id="user-requested-header-layout">
+.school2-profile{border:0!important;outline:0!important;box-shadow:none!important;border-radius:50%!important}
+.school2-brand{display:flex!important;flex-direction:column!important;align-items:center!important}
+.school2-brand-title.player-name-heading{font-size:clamp(27px,5vw,38px)!important;font-weight:900!important;color:#ffd45c!important;text-shadow:0 0 16px #e8a92855!important;text-align:center!important}
+.school2-brand-player #headerProfileName{display:none!important}
+.top>.formline{display:flex!important;align-items:center!important;gap:10px;flex-wrap:wrap}
+.top>.formline .school2-brand-title{font-size:16px!important;white-space:nowrap!important}
+@media(max-width:600px){.top>.formline .school2-brand-title{font-size:14px!important}.school2-brand-title.player-name-heading{font-size:25px!important}}
+</style>
+<script id="user-requested-header-script">
+(()=>{const brand=document.querySelector('.school2-brand'),tools=document.querySelector('.top>.formline'),old=brand&&brand.querySelector('.school2-brand-title');if(!brand||!tools||!old)return;old.textContent='TAHA LEGEND';tools.appendChild(old);const name=document.createElement('div');name.className='school2-brand-title player-name-heading';name.id='playerNameHeaderTitle';name.textContent=(document.getElementById('headerProfileName')||{}).textContent||'مهمان';brand.insertBefore(name,brand.firstChild);const source=document.getElementById('headerProfileName');if(source){const sync=()=>{name.textContent=source.textContent||'مهمان'};sync();new MutationObserver(sync).observe(source,{childList:true,characterData:true,subtree:true})}})();
+</script></body></html>
