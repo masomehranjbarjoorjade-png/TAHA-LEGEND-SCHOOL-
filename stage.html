@@ -52,6 +52,11 @@ if(loadRecord())render();else{$("stageGrid").innerHTML="<p class='muted'>برا�
 #playerProfileModal .actions button{flex:1;min-width:100px;padding:11px;border:0;border-radius:10px;background:#3e9fe5;color:#071326;font-weight:bold}
 #playerProfileModal .actions .cancel{background:#263b5e;color:#fff}
 @media(max-width:520px){#playerProfileDock{left:8px;bottom:8px}#playerProfileDock .profile-mini{display:none}}
+
+/* Avatar choices: one simple horizontal row, emoji only */
+#playerProfileModal .avatar-options{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;gap:9px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:6px 2px 12px;margin:12px 0;max-width:100%;}
+#playerProfileModal .avatar-choice{display:inline-flex!important;flex:0 0 48px!important;width:48px;height:48px;align-items:center;justify-content:center;padding:4px!important;font-size:27px;line-height:1;border-radius:12px;}
+#playerProfileModal .avatar-options::-webkit-scrollbar{height:4px}
 </style>
 <script>
 (function(){
