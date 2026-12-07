@@ -103,7 +103,7 @@ function generalSubjects(g){
 }
 function subjectsForTrack(g,k){
  if(g<=9)return generalSubjects(g);
- if(["trackMath","trackBio","trackHuman"].includes(k))return [...(theoreticalSubjects[g]?.[k]||[]),...(commonSubjects[g]||[])];
+ if(["trackMath","trackBio","trackHuman"].includes(k))return [...new Set([...(theoreticalSubjects[g]?.[k]||[]),...(commonSubjects[g]||[])])];
  if(k==="trackTech")return ["درس‌های عمومی پایه "+g,"دانش فنی پایه","ریاضی","علوم","کارگاه تخصصی"];
  if(k==="trackSkill")return ["درس‌های عمومی پایه "+g,"مهارت‌های تخصصی رشته","دانش فنی","کارگاه"];
  return [];
