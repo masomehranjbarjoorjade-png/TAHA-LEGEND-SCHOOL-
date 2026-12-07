@@ -138,4 +138,38 @@ function useNameTicket(){if(!profile)return;if((state.nameTickets||0)<1){alert('
   }
 }
 </style>
+
+<style id="mobile-settings-full-page-scroll">
+/* Mobile/tablet: scroll the entire settings overlay as one page */
+@media (max-width: 900px) {
+  .settings-modal.show {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: scroll !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y !important;
+    padding: 10px 8px calc(24px + env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+  }
+  .settings-modal.show .settings-card {
+    display: block !important;
+    position: relative !important;
+    width: 100% !important;
+    max-width: 560px !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: min-content !important;
+    overflow: visible !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+    touch-action: pan-y !important;
+  }
+}
+</style>
 </body></html>
