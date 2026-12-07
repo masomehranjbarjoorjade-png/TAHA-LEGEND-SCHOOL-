@@ -105,4 +105,37 @@ function useNameTicket(){if(!profile)return;if((state.nameTickets||0)<1){alert('
 <div class="name-modal" id="nameChallengeModal"><div class="name-card">
 <h2 id="nameChallengeTitle">چالش پنج‌گانه بسیار سخت</h2><p id="nameChallengeQuestion"></p><div class="name-options" id="nameChallengeOptions"></div>
 <div class="name-status" id="nameChallengeStatus"></div><button onclick="closeNameModal()">بستن</button>
-</div></div></body></html>
+</div></div>
+<style id="mobile-settings-scroll-fix">
+/* Keep the settings panel reachable and scrollable on phones */
+.settings-modal {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  align-items: start !important;
+  justify-items: center !important;
+  padding: 12px !important;
+  box-sizing: border-box;
+}
+.settings-modal .settings-card {
+  box-sizing: border-box;
+  width: min(560px, 100%);
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto !important;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 auto;
+}
+@media (max-width: 600px) {
+  .settings-modal { padding: 8px !important; }
+  .settings-modal .settings-card {
+    width: 100%;
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+    padding: 16px;
+  }
+}
+</style>
+</body></html>
