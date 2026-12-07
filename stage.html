@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مرحله‌های ماجراجویی | TAHA LEGEND</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 85% 0,#243c70,transparent 35%),#080d1b;color:#f4f7ff;font-family:Tahoma,Arial,sans-serif}.wrap{max-width:900px;margin:auto;padding:20px}.top,.panel,.stage{background:#111c32;border:1px solid #34496c;border-radius:18px;padding:18px;margin-bottom:14px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.muted{color:#a9bad7;font-size:13px;line-height:1.9}.title{font-size:clamp(22px,4vw,32px);margin:8px 0}.progress{height:10px;background:#263653;border-radius:20px;overflow:hidden;margin:14px 0}.progress span{display:block;height:100%;background:linear-gradient(90deg,#43b7ff,#9b7bff);width:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stage{margin:0;cursor:pointer;text-align:right;color:#fff;transition:.2s}.stage:disabled{opacity:.42;cursor:not-allowed}.stage:not(:disabled):hover{border-color:#55c8ff;transform:translateY(-2px)}.stage strong{font-size:17px}.stage small{display:block;color:#a9bad7;margin-top:7px}.btn{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(100deg,#43b7ff,#8b7cff);color:#071326;font-weight:bold;font-size:14px;cursor:pointer;margin:5px 0}.secondary{background:#263b5e;color:#fff}.difficulty{display:flex;gap:8px;flex-wrap:wrap}.difficulty button{flex:1;min-width:90px}.hidden{display:none!important}@media(max-width:520px){.wrap{padding:12px}.grid{grid-template-columns:1fr}.top{align-items:flex-start}}
+</style></head><body><main class="wrap">
+<div class="top"><div><b>⚡ TAHA LEGEND</b><div class="muted" id="accountLine">حساب کاربری</div></div><button class="btn secondary" onclick="goBack()">بازگشت به درس‌ها</button></div>
+<section class="panel"><div class="muted" id="crumb">فصل</div><h1 class="title" id="pageTitle">نقشه مرحله‌ها</h1><p class="muted">مرحله‌ها را به ترتیب کامل کن. با پایان هر مرحله، مرحله بعدی برای همین حساب باز می‌شود.</p><div class="progress"><span id="progressBar"></span></div><div class="muted" id="progressText"></div></section>
+<section class="panel" id="mapPanel"><h2>🗺️ نقشه ماجراجویی</h2><div class="grid" id="stageGrid"></div></section>
+<section class="panel hidden" id="detailPanel"><div class="muted" id="stageStatus"></div><h2 id="stageTitle"></h2><p class="muted" id="stageDescription">این مرحله انتخاب شده است. محتوای پرسش‌ها و مأموریت‌های درسی در مرحله بعد به این صفحه متصل می‌شود.</p>
+<div class="difficulty"><button class="btn secondary" onclick="setDifficulty('آسان')">آسان</button><button class="btn secondary" onclick="setDifficulty('متوسط')">متوسط</button><button class="btn secondary" onclick="setDifficulty('سخت')">سخت</button></div>
+<p class="muted" id="difficultyText">سطح دشواری را انتخاب کن.</p>
+<button class="btn" id="completeBtn" onclick="completeStage()" disabled>ثبت پایان مرحله آزمایشی</button>
+<button class="btn secondary" onclick="showMap()">بازگشت به نقشه</button>
+</section></main>
+<script>
+const SITE="school2",params=new URLSearchParams(location.search),chapter=Number(params.get("chapter")||1),grade=params.get("grade")||"7",subject=params.get("subject")||"ریاضی";
+const accountKey=SITE==="g7"?"tl_accounts":"tahaLegendSchool2Accounts",userKey=SITE==="g7"?"tl_active_user":"tls2_active_user";
+const username=localStorage.getItem(userKey);let selectedStage=0,selectedDifficulty="",record=null;
+const $=id=>document.getElementById(id);
+function loadRecord(){if(!username){$("accountLine").textContent="حساب فعال پیدا نشد؛ ابتدا وارد سایت اصلی شو.";return false}
+let db=JSON.parse(localStorage.getItem(accountKey)||"{}");if(!db[username]){$("accountLine").textContent="حساب فعال پیدا نشد؛ ابتدا وارد سایت اصلی شو.";return false}
+record=SITE==="g7"?(db[username].game||{}):(db[username].state||{});
+record.stageProgress=record.stageProgress||{};return true}
+function saveRecord(){let db=JSON.parse(localStorage.getItem(accountKey)||"{}");if(!db[username])return false;if(SITE==="g7")db[username].game=record;else db[username].state=record;localStorage.setItem(accountKey,JSON.stringify(db));return true}
+const progressKey=[grade,subject,chapter].join("|");
+function completed(){return record.stageProgress[progressKey]||0}
+function render(){let done=completed();$("accountLine").textContent="حساب: "+username;$("crumb").textContent="پایه "+grade+" · "+subject+" · فصل "+chapter;$("pageTitle").textContent="فصل "+chapter+"؛ نقشه مرحله‌ها";$("progressBar").style.width=(done/10*100)+"%";$("progressText").textContent="مرحله‌های تکمیل‌شده: "+done+" از ۱۰";
+$("stageGrid").innerHTML="";for(let n=1;n<=10;n++){let unlocked=n===1||n<=done+1,finished=n<=done,b=document.createElement("button");b.className="stage";b.disabled=!unlocked;b.innerHTML="<strong>"+(finished?"✅":unlocked?"🟦":"🔒")+" مرحله "+n+"</strong><small>"+(finished?"تکمیل‌شده":unlocked?"برای ورود کلیک کن":"ابتدا مرحله قبلی را کامل کن")+"</small>";b.onclick=()=>openStage(n);$("stageGrid").append(b)}}
+function openStage(n){selectedStage=n;selectedDifficulty="";$("mapPanel").classList.add("hidden");$("detailPanel").classList.remove("hidden");$("stageTitle").textContent="مرحله "+n+" · "+subject;$("stageStatus").textContent=n<=completed()?"این مرحله قبلاً تکمیل شده است.":"این مرحله برایت باز است.";$("difficultyText").textContent="سطح دشواری را انتخاب کن.";$("completeBtn").disabled=true;$("completeBtn").textContent=n<=completed()?"این مرحله قبلاً تکمیل شده":"ثبت پایان مرحله آزمایشی"}
+function setDifficulty(v){selectedDifficulty=v;$("difficultyText").textContent="سطح انتخاب‌شده: "+v;$("completeBtn").disabled=selectedStage>completed()+1||selectedStage<=completed();if(selectedStage>completed())$("completeBtn").disabled=false}
+function completeStage(){if(!selectedDifficulty){$("difficultyText").textContent="اول سطح دشواری را انتخاب کن.";return}let done=completed();if(selectedStage===done+1){record.stageProgress[progressKey]=selectedStage;if(!saveRecord()){alert("ذخیره انجام نشد؛ دوباره وارد سایت اصلی شو.");return}}showMap();render()}
+function showMap(){$("detailPanel").classList.add("hidden");$("mapPanel").classList.remove("hidden")}
+function goBack(){location.href="index.html"}
+if(loadRecord())render();else{$("stageGrid").innerHTML="<p class='muted'>برای مشاهده و ذخیره مرحله‌ها، ابتدا در سایت اصلی وارد حساب خودت شو و سپس دوباره فصل را باز کن.</p>";}
+</script></body></html>
