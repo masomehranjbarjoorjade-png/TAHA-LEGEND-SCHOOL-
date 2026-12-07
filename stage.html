@@ -47,7 +47,7 @@ if(loadRecord())render();else{$("stageGrid").innerHTML="<p class='muted'>برا�
 #playerProfileModal input,#playerProfileModal select{width:100%;padding:11px;margin:7px 0 12px;border-radius:10px;background:#091426;color:#fff;border:1px solid #3c5275}
 #playerProfileModal .avatar-options{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
 #playerProfileModal .avatar-choice{font-size:27px;padding:9px;background:#20385c;color:#fff;border:2px solid transparent;border-radius:12px}
-#playerProfileModal .avatar-choice.selected{border-color:#5be1ff;background:#304f7d}.emoji-category-list{display:flex;flex-wrap:nowrap;gap:7px;margin:10px 0;padding:3px 2px 9px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin;-webkit-overflow-scrolling:touch}.emoji-category{flex:0 0 auto}.emoji-category{padding:8px 11px;border:1px solid #49678f;border-radius:10px;background:#152b49;color:#fff;font:12px Tahoma;cursor:pointer}.emoji-category.active{background:#176f9e;border-color:#67dfff}.emoji-more{padding:8px 11px;border:1px dashed #65c9ee;border-radius:10px;background:#173c59;color:#fff;font:12px Tahoma;cursor:pointer}.emoji-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0}.emoji-grid .avatar-choice{min-height:50px}.avatar-options{display:block;max-height:260px;overflow-y:auto;overscroll-behavior:contain}
+#playerProfileModal .avatar-choice.selected{border-color:#5be1ff;background:#304f7d}.emoji-category-list{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;padding:3px 0}.emoji-category-heading{margin:8px 0;font-weight:bold;color:#fff}.emoji-category{padding:8px 11px;border:1px solid #49678f;border-radius:10px;background:#152b49;color:#fff;font:12px Tahoma;cursor:pointer}.emoji-category.active{background:#176f9e;border-color:#67dfff}.emoji-more{padding:8px 11px;border:1px dashed #65c9ee;border-radius:10px;background:#173c59;color:#fff;font:12px Tahoma;cursor:pointer}.emoji-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0}.emoji-grid .avatar-choice{min-height:50px}.avatar-options{display:block;max-height:260px;overflow-y:auto;overscroll-behavior:contain}
 #playerProfileModal .actions{display:flex;gap:8px;flex-wrap:wrap}
 #playerProfileModal .actions button{flex:1;min-width:100px;padding:11px;border:0;border-radius:10px;background:#3e9fe5;color:#071326;font-weight:bold}
 #playerProfileModal .actions .cancel{background:#263b5e;color:#fff}
@@ -76,15 +76,22 @@ if(loadRecord())render();else{$("stageGrid").innerHTML="<p class='muted'>برا�
  function paint(){const c=current();if(!c)return;const p=c.p,src=(p.avatar&&p.avatar.startsWith("data:image/"))?p.avatar:svgEmoji(p.avatar||"🧙");const im=$("profileDockImg");if(im)im.src=src;const nm=$("profileDockName");if(nm)nm.textContent=c.u;document.querySelectorAll(".profile-avatar,.hero-profile,.school2-profile").forEach(x=>x.src=src);const title=p.title||"شوالیه ماجراجوی ریاضی";const welcome=$("profileWelcome");if(welcome)welcome.textContent="خوش آمدی، "+c.u+"! عنوان تو: "+title;const hello=$("hello");if(hello)hello.textContent="خوش آمدی، "+c.u+"!";const playerName=$("playerName");if(playerName)playerName.textContent=c.u;const accountLine=$("accountLine");if(accountLine)accountLine.textContent="بازیکن: "+c.u+" · "+title;const desc=$("stageDescription");if(desc)desc.textContent="خوش آمدی، "+c.u+"! "+title+" · این مرحله را با تمرکز و پشتکار کامل کن."}
  function renderEmojiPicker(){
  const host=$("profileAvatarOptions");if(!host)return;host.innerHTML="";
- const names=Object.keys(emojiGroups),shown=showAllEmojiCategories?names:names.slice(0,5);
- const tabs=document.createElement("div");tabs.className="emoji-category-list";
- shown.forEach(name=>{const b=document.createElement("button");b.type="button";b.className="emoji-category"+(selectedEmojiCategory===name?" active":"");b.textContent=name;b.onclick=()=>{selectedEmojiCategory=name;renderEmojiPicker()};tabs.append(b)});
- if(!showAllEmojiCategories){const more=document.createElement("button");more.type="button";more.className="emoji-more";more.textContent="➕ موارد بیشتر";more.onclick=()=>{showAllEmojiCategories=true;renderEmojiPicker()};tabs.append(more)}
- else {const less=document.createElement("button");less.type="button";less.className="emoji-more";less.textContent="نمایش کمتر";less.onclick=()=>{showAllEmojiCategories=false;if(!shown.includes(selectedEmojiCategory))selectedEmojiCategory="پیشنهادی";renderEmojiPicker()};tabs.append(less)}
- host.append(tabs);
  const grid=document.createElement("div");grid.className="emoji-grid";
- (emojiGroups[selectedEmojiCategory]||emojiGroups["پیشنهادی"]).slice(0,5).forEach(e=>{const b=document.createElement("button");b.type="button";b.className="avatar-choice"+(chosen===e?" selected":"");b.textContent=e;b.title="انتخاب "+e;b.onclick=()=>{chosen=e;photoData="";$("profilePhotoFile").value="";renderEmojiPicker();$("profileSaveMessage").textContent="شخصیت انتخاب شد؛ برای ثبت، ذخیره پروفایل را بزن."};grid.append(b)});
+ const choices=showAllEmojiCategories?(emojiGroups[selectedEmojiCategory]||emojiGroups["پیشنهادی"]).slice(0,5):emojiGroups["پیشنهادی"].slice(0,5);
+ choices.forEach(e=>{const b=document.createElement("button");b.type="button";b.className="avatar-choice"+(chosen===e?" selected":"");b.textContent=e;b.title="انتخاب "+e;b.onclick=()=>{chosen=e;photoData="";$("profilePhotoFile").value="";renderEmojiPicker();$("profileSaveMessage").textContent="شخصیت انتخاب شد؛ برای ثبت، ذخیره پروفایل را بزن."};grid.append(b)});
  host.append(grid);
+ const more=document.createElement("button");more.type="button";more.className="emoji-more";more.textContent=showAllEmojiCategories?"نمایش کمتر":"➕ موارد بیشتر";more.onclick=()=>{showAllEmojiCategories=!showAllEmojiCategories;selectedEmojiCategory="پیشنهادی";renderEmojiPicker()};host.append(more);
+ if(showAllEmojiCategories){
+  const categories=document.createElement("div");categories.className="emoji-category-list";
+  Object.keys(emojiGroups).forEach(name=>{const b=document.createElement("button");b.type="button";b.className="emoji-category"+(selectedEmojiCategory===name?" active":"");b.textContent=name;b.onclick=()=>{selectedEmojiCategory=name;renderEmojiPicker()};categories.append(b)});
+  host.append(categories);
+  if(selectedEmojiCategory!=="پیشنهادی"){
+   const label=document.createElement("div");label.className="emoji-category-heading";label.textContent="شکلک‌های دستهٔ "+selectedEmojiCategory;host.append(label);
+   const categoryGrid=document.createElement("div");categoryGrid.className="emoji-grid";
+   (emojiGroups[selectedEmojiCategory]||[]).slice(0,5).forEach(e=>{const b=document.createElement("button");b.type="button";b.className="avatar-choice"+(chosen===e?" selected":"");b.textContent=e;b.title="انتخاب "+e;b.onclick=()=>{chosen=e;photoData="";$("profilePhotoFile").value="";renderEmojiPicker();$("profileSaveMessage").textContent="شخصیت انتخاب شد؛ برای ثبت، ذخیره پروفایل را بزن."};categoryGrid.append(b)});
+   host.append(categoryGrid);
+  }
+ }
 }
 window.openPlayerProfileEditor=function(){const c=current();if(!c){alert("ابتدا وارد حساب کاربری شو.");return}chosen=(c.p.avatar&&!c.p.avatar.startsWith("data:image/"))?c.p.avatar:"🧙";photoData=(c.p.avatar&&c.p.avatar.startsWith("data:image/"))?c.p.avatar:"";selectedEmojiCategory="پیشنهادی";showAllEmojiCategories=false;$("profilePhotoStatus").textContent=photoData?"عکس پروفایل فعلی انتخاب شده است.":"هنوز عکسی انتخاب نشده است."; $("profileTitle").value=c.p.title||"شوالیه ماجراجوی ریاضی";renderEmojiPicker();$("profileSaveMessage").textContent="";$("playerProfileModal").classList.add("open")};
  window.closePlayerProfileEditor=function(){$("playerProfileModal").classList.remove("open")};
