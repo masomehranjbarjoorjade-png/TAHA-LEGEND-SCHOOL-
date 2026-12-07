@@ -36,7 +36,14 @@
 .study-stat b{display:block;color:var(--gold);font-size:18px;margin-top:5px}
 #studyBySubject{line-height:2;color:var(--muted);margin-top:8px}
 @media(max-width:520px){.study-summary{grid-template-columns:1fr}.study-controls>*{flex:1}.study-controls select{width:100%}}
-</style></head>
+</style>
+<style id="signup-auth-field-layout">
+/* Keep each sign-in label and its input on its own row */
+#signup .auth-label{display:block!important;width:100%;margin:12px 0 6px;text-align:right;clear:both}
+#signup .auth-input{display:block!important;width:100%!important;max-width:100%!important;margin:0 0 10px;clear:both;direction:rtl;text-align:right}
+#signup .auth-input + .auth-label{margin-top:12px}
+</style>
+</head>
 <body><div class="wrap">
 <header class="top"><div class="brand school2-brand"><div class="school2-brand-title">TAHA LEGEND</div><div class="school2-brand-player"><img id="headerProfileImg" class="profile-avatar" alt="عکس پروفایل"><span id="headerProfileName">مهمان</span></div></div><div class="formline"><button class="secondary" type="button" onclick="openSettings()">⚙️ تنظیمات</button><select id="lang" aria-label="Language"><option value="fa">🇮🇷 فارسی</option><option value="en">🇬🇧 English</option><option value="ar">🇸🇦 العربية</option><option value="de">🇩🇪 Deutsch</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="tr">🇹🇷 Türkçe</option><option value="zh">🇨🇳 中文</option><option value="it">🇮🇹 Italiano</option><option value="pt">🇵🇹 Português</option><option value="ru">🇷🇺 Русский</option><option value="ja">🇯🇵 日本語</option></select><span class="pill" id="userBadge">مهمان</span></div></header>
 <section id="signup" class="hero"><div style="width:min(520px,100%);margin:auto"><span class="tag">YOUR LEARNING ADVENTURE STARTS HERE</span><h1 data-i="welcome">به دنیای یادگیری و رقابت خوش آمدی!</h1><p data-i="intro">برای ذخیره پیشرفتت وارد شو یا حساب بساز.</p><label class="auth-label" for="username">نام کاربری</label><input class="auth-input" id="username" maxlength="18" placeholder="نام کاربری" autocomplete="username"><label class="auth-label" for="userpass">رمز عبور</label><input class="auth-input" id="userpass" type="password" maxlength="64" placeholder="رمز عبور" autocomplete="current-password"><div class="formline" style="margin-top:14px"><button id="join" data-i="join" type="button">ثبت‌نام</button><button id="login" class="secondary" type="button">ورود</button></div><div id="authMessage" class="notice" aria-live="polite"></div><div class="notice" data-i="localnote">حساب‌ها فقط روی همین مرورگر و دستگاه ذخیره می‌شوند؛ برای همگام‌سازی آنلاین به پایگاه داده نیاز است. از رمز مهم یا تکراری استفاده نکن.</div></div></section>
