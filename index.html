@@ -67,7 +67,7 @@ const nameChallengeQuestions=[
 {q:"جمله عمومی دنباله ۴، ۹، ۱۴، ۱۹، ... کدام است؟",a:["۵n−۱","۴n+۱","۵n+۱","۴n−۱"],c:0},
 {q:"اگر ۳/۵ یک عدد برابر ۲۷ باشد، خود عدد چند است؟",a:["۴۰","۴۲","۴۵","۵۰"],c:2},
 {q:"مجموع زاویه‌های داخلی یک ۱۲ضلعی چند درجه است؟",a:["۱۶۲۰","۱۸۰۰","۱۹۸۰","۲۱۶۰"],c:1},
-{q:"اگر ۲^a×۴^3=۲^11 باشد، a چند است؟",a:["۳","۴","۵","۶"],c:1}
+{q:"اگر ۲^a×۴^3=۲^11 باشد، a چند است؟",a:["۳","۴","۵","۶"],c:2}
 ];
 function refreshNameTickets(){let e=document.getElementById('nameTicketCount');if(e)e.textContent=String((state&&state.nameTickets)||0)}
 function startNameChallenge(){if(!profile)return;nameChallengeIndex=0;nameChallengeActive=true;document.getElementById('nameChallengeModal').classList.add('show');renderNameChallenge()}
