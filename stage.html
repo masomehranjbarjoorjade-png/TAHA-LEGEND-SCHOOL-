@@ -3,36 +3,365 @@
 <title>مرحله‌های ماجراجویی | TAHA LEGEND</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 85% 0,#243c70,transparent 35%),#080d1b;color:#f4f7ff;font-family:Tahoma,Arial,sans-serif}.wrap{max-width:900px;margin:auto;padding:20px}.top,.panel,.stage{background:#111c32;border:1px solid #34496c;border-radius:18px;padding:18px;margin-bottom:14px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.muted{color:#a9bad7;font-size:13px;line-height:1.9}.title{font-size:clamp(22px,4vw,32px);margin:8px 0}.progress{height:10px;background:#263653;border-radius:20px;overflow:hidden;margin:14px 0}.progress span{display:block;height:100%;background:linear-gradient(90deg,#43b7ff,#9b7bff);width:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stage{margin:0;cursor:pointer;text-align:right;color:#fff;transition:.2s}.stage:disabled{opacity:.42;cursor:not-allowed}.stage:not(:disabled):hover{border-color:#55c8ff;transform:translateY(-2px)}.stage strong{font-size:17px}.stage small{display:block;color:#a9bad7;margin-top:7px}.btn{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(100deg,#43b7ff,#8b7cff);color:#071326;font-weight:bold;font-size:14px;cursor:pointer;margin:5px 0}.secondary{background:#263b5e;color:#fff}.difficulty{display:flex;gap:8px;flex-wrap:wrap}.difficulty button{flex:1;min-width:90px}.hidden{display:none!important}@media(max-width:520px){.wrap{padding:12px}.grid{grid-template-columns:1fr}.top{align-items:flex-start}}
-</style></head><body><main class="wrap">
+</style>
+<style id="real-quiz-styles">
+#answerOptions{grid-template-columns:repeat(2,minmax(0,1fr))}
+#answerOptions .stage{min-height:54px;background:#1a2a46;border-color:#34496c}
+#answerOptions .stage:disabled{opacity:1}
+#answerOptions .stage:not(:disabled):hover{background:#243c60}
+#quizArea .progress{height:8px}
+#quizArea .title{margin:12px 0}
+#answerFeedback{min-height:46px;padding:8px 0}
+@media(max-width:520px){#answerOptions{grid-template-columns:1fr}}
+</style>
+</head><body><main class="wrap">
 <div class="top"><div><b>⚡ TAHA LEGEND</b><div class="muted" id="accountLine">حساب کاربری</div></div><button class="btn secondary" onclick="goBack()">بازگشت به درس‌ها</button></div>
 <section class="panel"><div class="muted" id="crumb">فصل</div><h1 class="title" id="pageTitle">نقشه مرحله‌ها</h1><p class="muted">مرحله‌ها را به ترتیب کامل کن. با پایان هر مرحله، مرحله بعدی برای همین حساب باز می‌شود.</p><div class="progress"><span id="progressBar"></span></div><div class="muted" id="progressText"></div></section>
 <section class="panel" id="mapPanel"><h2>🗺️ نقشه ماجراجویی</h2><div class="grid" id="stageGrid"></div></section>
-<section class="panel hidden" id="detailPanel"><div class="muted" id="stageStatus"></div><h2 id="stageTitle"></h2><p class="muted" id="stageDescription">این مرحله انتخاب شده است. محتوای پرسش‌ها و مأموریت‌های درسی در مرحله بعد به این صفحه متصل می‌شود.</p>
-<div class="difficulty"><button class="btn secondary" onclick="setDifficulty('آسان')">آسان</button><button class="btn secondary" onclick="setDifficulty('متوسط')">متوسط</button><button class="btn secondary" onclick="setDifficulty('سخت')">سخت</button></div>
-<p class="muted" id="difficultyText">سطح دشواری را انتخاب کن.</p>
-<button class="btn" id="completeBtn" onclick="completeStage()" disabled>ثبت پایان مرحله آزمایشی</button>
-<button class="btn secondary" onclick="showMap()">بازگشت به نقشه</button>
+<section class="panel hidden" id="detailPanel">
+ <div class="muted" id="stageStatus"></div><h2 id="stageTitle"></h2>
+ <div id="difficultyPicker">
+  <p class="muted">سطح دشواری این مرحله را انتخاب کن:</p>
+  <div class="difficulty">
+   <button class="btn secondary" type="button" onclick="setDifficulty('آسان')">🟢 آسان</button>
+   <button class="btn secondary" type="button" onclick="setDifficulty('متوسط')">🟡 متوسط</button>
+   <button class="btn secondary" type="button" onclick="setDifficulty('سخت')">🔴 سخت</button>
+  </div>
+ </div>
+ <div id="adventureStory" class="hidden" style="text-align:center;padding:16px;border:1px solid #8b6cff;border-radius:16px;background:linear-gradient(135deg,rgba(92,65,160,.2),rgba(20,30,60,.35));margin-top:14px">
+  <div style="font-size:38px">🗺️ 🏰</div><h3 id="adventureWelcome">ماجراجویی این فصل</h3>
+  <p class="muted" id="adventureStoryText">برای عبور از این قلمرو به سؤال‌ها پاسخ بده.</p>
+  <button class="btn" type="button" onclick="beginAdventure()">🚀 شروع ماجراجویی</button>
+ </div>
+ <div id="quizArea" class="hidden" style="margin-top:18px">
+  <div class="progress"><span id="quizProgressBar"></span></div>
+  <div class="muted" id="quizProgress"></div>
+  <h3 id="questionText" class="title" style="font-size:20px;line-height:1.9"></h3>
+  <div id="answerOptions" class="grid"></div>
+  <p id="answerFeedback" class="muted" aria-live="polite"></p>
+  <button class="btn" id="nextQuestionBtn" type="button" onclick="nextQuestion()" disabled>سؤال بعدی ←</button>
+  <button class="btn hidden" id="finishStageBtn" type="button" onclick="finishStage()">ثبت پایان مرحله و ادامه</button>
+ </div>
+ <button class="btn secondary" type="button" onclick="showMap()">بازگشت به نقشه</button>
 </section></main>
 <script>
-const SITE="school2",params=new URLSearchParams(location.search),chapter=Number(params.get("chapter")||1),grade=params.get("grade")||"7",subject=params.get("subject")||"ریاضی";
-const accountKey=SITE==="g7"?"tl_accounts":"tahaLegendSchool2Accounts",userKey=SITE==="g7"?"tl_active_user":"tls2_active_user";
-const username=localStorage.getItem(userKey);let selectedStage=0,selectedDifficulty="",record=null;
+"use strict";
+const SITE="school2";
+const params=new URLSearchParams(location.search);
+const chapter=Math.max(1,Math.min(8,Number(params.get("chapter")||1)));
+const grade=Math.max(1,Math.min(12,Number(params.get("grade")||7)));
+const subject=params.get("subject")||"ریاضی";
+const accountKey="tahaLegendSchool2Accounts",userKey="tls2_active_user";
+const username=localStorage.getItem(userKey);
+let selectedStage=0,selectedDifficulty="",record=null,questions=[],questionIndex=0,correctCount=0,answered=false,rewardEligible=false;
 const $=id=>document.getElementById(id);
-function loadRecord(){if(!username){$("accountLine").textContent="حساب فعال پیدا نشد؛ ابتدا وارد سایت اصلی شو.";return false}
-let db=JSON.parse(localStorage.getItem(accountKey)||"{}");if(!db[username]){$("accountLine").textContent="حساب فعال پیدا نشد؛ ابتدا وارد سایت اصلی شو.";return false}
-record=SITE==="g7"?(db[username].game||{}):(db[username].state||{});
-record.stageProgress=record.stageProgress||{};return true}
-function saveRecord(){let db=JSON.parse(localStorage.getItem(accountKey)||"{}");if(!db[username])return false;if(SITE==="g7")db[username].game=record;else db[username].state=record;localStorage.setItem(accountKey,JSON.stringify(db));return true}
+const fa=n=>String(n).replace(/[0-9]/g,d=>"۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+function loadRecord(){
+ if(!username){$("accountLine").textContent="حساب فعال پیدا نشد؛ ابتدا وارد سایت اصلی شو.";return false}
+ let db={};try{db=JSON.parse(localStorage.getItem(accountKey)||"{}")}catch(e){}
+ if(!db[username]){$("accountLine").textContent="حساب فعال پیدا نشد؛ ابتدا وارد سایت اصلی شو.";return false}
+ record=db[username].state||{};
+ record.stageProgress=record.stageProgress||{};
+ record.xp=Number(record.xp)||0;record.coins=Number(record.coins)||0;
+ return true;
+}
+function saveRecord(){
+ let db={};try{db=JSON.parse(localStorage.getItem(accountKey)||"{}")}catch(e){}
+ if(!db[username])return false;
+ db[username].state=record;
+ try{localStorage.setItem(accountKey,JSON.stringify(db));return true}catch(e){return false}
+}
 const progressKey=[grade,subject,chapter].join("|");
-function completed(){return record.stageProgress[progressKey]||0}
-function render(){let done=completed();$("accountLine").textContent="حساب: "+username;$("crumb").textContent="پایه "+grade+" · "+subject+" · فصل "+chapter;$("pageTitle").textContent="فصل "+chapter+"؛ نقشه مرحله‌ها";$("progressBar").style.width=(done/10*100)+"%";$("progressText").textContent="مرحله‌های تکمیل‌شده: "+done+" از ۱۰";
-$("stageGrid").innerHTML="";for(let n=1;n<=10;n++){let unlocked=n===1||n<=done+1,finished=n<=done,b=document.createElement("button");b.className="stage";b.disabled=!unlocked;b.innerHTML="<strong>"+(finished?"✅":unlocked?"🟦":"🔒")+" مرحله "+n+"</strong><small>"+(finished?"تکمیل‌شده":unlocked?"برای ورود کلیک کن":"ابتدا مرحله قبلی را کامل کن")+"</small>";b.onclick=()=>openStage(n);$("stageGrid").append(b)}}
-function openStage(n){selectedStage=n;selectedDifficulty="";$("mapPanel").classList.add("hidden");$("detailPanel").classList.remove("hidden");$("stageTitle").textContent="مرحله "+n+" · "+subject;$("stageStatus").textContent=n<=completed()?"این مرحله قبلاً تکمیل شده است.":"این مرحله برایت باز است.";$("difficultyText").textContent="سطح دشواری را انتخاب کن.";$("completeBtn").disabled=true;$("completeBtn").textContent=n<=completed()?"این مرحله قبلاً تکمیل شده":"ثبت پایان مرحله آزمایشی"}
-function setDifficulty(v){selectedDifficulty=v;$("difficultyText").textContent="سطح انتخاب‌شده: "+v;$("completeBtn").disabled=selectedStage>completed()+1||selectedStage<=completed();if(selectedStage>completed())$("completeBtn").disabled=false}
-function completeStage(){if(!selectedDifficulty){$("difficultyText").textContent="اول سطح دشواری را انتخاب کن.";return}let done=completed();if(selectedStage===done+1){record.stageProgress[progressKey]=selectedStage;if(!saveRecord()){alert("ذخیره انجام نشد؛ دوباره وارد سایت اصلی شو.");return}}showMap();render()}
+function completed(){return Number(record.stageProgress[progressKey]||0)}
+function render(){
+ const done=completed();
+ $("accountLine").textContent="حساب: "+username;
+ $("crumb").textContent="پایه "+fa(grade)+" · "+subject+" · فصل "+fa(chapter);
+ $("pageTitle").textContent="فصل "+fa(chapter)+"؛ نقشه مرحله‌ها";
+ $("progressBar").style.width=(done/10*100)+"%";
+ $("progressText").textContent="مرحله‌های تکمیل‌شده: "+fa(done)+" از ۱۰";
+ $("stageGrid").innerHTML="";
+ for(let n=1;n<=10;n++){
+  const unlocked=n===1||n<=done+1,finished=n<=done,b=document.createElement("button");
+  b.className="stage";b.disabled=!unlocked;
+  const strong=document.createElement("strong"),small=document.createElement("small");
+  strong.textContent=(finished?"✅ ":unlocked?"🟦 ":"🔒 ")+"مرحله "+fa(n);
+  small.textContent=finished?"تکمیل‌شده":unlocked?"برای ورود کلیک کن":"ابتدا مرحله قبلی را کامل کن";
+  b.append(strong,small);b.onclick=()=>openStage(n);$("stageGrid").append(b);
+ }
+}
+function openStage(n){
+ selectedStage=n;selectedDifficulty="";questions=[];questionIndex=0;correctCount=0;answered=false;
+ rewardEligible=n>completed();
+ $("mapPanel").classList.add("hidden");$("detailPanel").classList.remove("hidden");
+ $("stageTitle").textContent="مرحله "+fa(n)+" · "+subject;
+ $("stageStatus").textContent=n<=completed()?"این مرحله قبلاً تکمیل شده است؛ می‌توانی دوباره تمرین کنی.":"برای شروع، سطح دشواری را انتخاب کن.";
+ $("difficultyPicker").classList.remove("hidden");$("adventureStory").classList.add("hidden");$("quizArea").classList.add("hidden");
+}
+function setDifficulty(v){
+ selectedDifficulty=v;
+ $("difficultyPicker").classList.add("hidden");$("adventureStory").classList.remove("hidden");
+ $("adventureWelcome").textContent="ماجراجویی "+subject+"، فصل "+fa(chapter);
+ $("adventureStoryText").textContent="به ماجراجویی این فصل خوش آمدی! سطح "+v+" انتخاب شد. در این مرحله به ۵ سؤال پاسخ بده. پاسخ درست برایت XP و سکه می‌آورد.";
+}
+function beginAdventure(){
+ questions=makeQuestions();questionIndex=0;correctCount=0;answered=false;
+ $("adventureStory").classList.add("hidden");$("quizArea").classList.remove("hidden");renderQuestion();
+}
+function makeQuestion(text,options,correct,explanation){
+ return {text:text,options:options.map(String),correct:correct,explanation:explanation};
+}
+function numericQuestion(text,answer,wrong,explanation,rotation){
+ let vals=[String(answer)];
+ wrong.forEach(v=>{if(!vals.includes(String(v))&&vals.length<4)vals.push(String(v))});
+ let delta=1;while(vals.length<4){let v=String(Number(answer)+delta);if(!vals.includes(v))vals.push(v);delta++}
+ while(vals.length>4)vals.pop();
+ const shift=((rotation%4)+4)%4;
+ for(let i=0;i<shift;i++)vals.push(vals.shift());
+ return makeQuestion(text,vals,vals.indexOf(String(answer)),explanation);
+}
+function makeMathQuestions(){
+ const g=grade,c=chapter,st=selectedStage,d=selectedDifficulty;
+ const scale=d==="آسان"?1:d==="سخت"?3:2,seed=g*17+c*11+st*7;
+ const a=2+(seed%7)*scale,b=1+((seed*3)%6)*scale,rot=seed%4;
+ const out=[];
+ if(g<=3){
+  const x=a+(g===1?0:8),y=b+(g===1?0:3);
+  out.push(numericQuestion(fa(x)+" + "+fa(y)+" چند می‌شود؟",x+y,[x+y+1,x+y-1,x+y+2],"با شمردن دو دسته، مجموع را به دست می‌آوریم.",rot));
+  out.push(numericQuestion(fa(x+y)+" − "+fa(y)+" برابر چند است؟",x,[x+1,x-1,x+2],"تفریق یعنی کم‌کردن مقدار دوم از مقدار اول.",rot+1));
+  if(g>=3)out.push(numericQuestion(fa(b)+" × ۳ برابر چند است؟",b*3,[b*2,b*4,b+3],"ضرب یعنی جمع چند دسته مساوی.",rot+2));
+  else out.push(makeQuestion("کدام عدد بعد از "+fa(x)+" می‌آید؟",[fa(x-1),fa(x+1),fa(x+2),fa(x+3)],1,"در شمارش رو به جلو، یک واحد اضافه می‌کنیم."));
+  out.push(makeQuestion("مثلث چند ضلع دارد؟",["۲","۳","۴","۵"],1,"مثلث یک شکل سه‌ضلعی است."));
+  out.push(makeQuestion("کدام شکل چهار ضلع مساوی و چهار زاویه راست دارد؟",["دایره","مثلث","مربع","پنج‌ضلعی"],2,"مربع چهار ضلع مساوی و چهار زاویه راست دارد."));
+ }else if(g<=6){
+  const x=a+10,y=b+4;
+  out.push(numericQuestion(fa(x)+" × "+fa(y)+" چند می‌شود؟",x*y,[x*y+x,x*y-y,x+y],"برای ضرب می‌توان جمع تکراری یا جدول ضرب را به کار برد.",rot));
+  out.push(numericQuestion("محیط مستطیلی با طول "+fa(x)+" و عرض "+fa(y)+" چند واحد است؟",2*(x+y),x+y,2*(x+y)+2,"محیط مستطیل دو برابر مجموع طول و عرض است.",rot+1));
+  out.push(numericQuestion("مساحت مستطیلی با طول "+fa(x)+" و عرض "+fa(y)+" چند واحد مربع است؟",x*y,[x+y,x*y+1,x*y-2],"مساحت مستطیل از ضرب طول در عرض به دست می‌آید.",rot+2));
+  out.push(makeQuestion("کدام کسر با ۱/۲ برابر است؟",["۲/۳","۲/۴","۳/۵","۱/۳"],1,"صورت و مخرج کسر را در یک عدد یکسان ضرب می‌کنیم."));
+  out.push(numericQuestion(fa(x*10)+" ÷ ۱۰ چند می‌شود؟",x,[x+1,x-1,x*10],"تقسیم بر ۱۰ ممیز را یک خانه به چپ می‌برد.",rot+3));
+ }else if(g<=9){
+  const m=4+(seed%8),n=2+(seed%5),z=3+(seed%6),x=2+(seed%5);
+  if(c===2||c===1)out.push(numericQuestion("حاصل عبارت (−"+fa(m)+") + "+fa(n)+" کدام است؟",n-m,[m-n,m+n,-(m+n)],"برای جمع عددهای صحیح با علامت مخالف، قدرمطلق‌ها را کم می‌کنیم و علامت عدد بزرگ‌تر را نگه می‌داریم.",rot));
+  else out.push(numericQuestion(fa(m)+" + "+fa(n)+" × "+fa(z)+" چند می‌شود؟",m+n*z,[ (m+n)*z,m*n+z,m+n+z],"ابتدا ضرب را انجام می‌دهیم و سپس جمع می‌کنیم.",rot));
+  out.push(numericQuestion("اگر ۲x + "+fa(n)+" = "+fa(2*x+n)+" باشد، x چند است؟",x,[x+1,x-1,x+2],"ابتدا مقدار ثابت را از دو طرف کم می‌کنیم و سپس بر ضریب x تقسیم می‌کنیم.",rot+1));
+  out.push(numericQuestion("مجموع زاویه‌های داخلی یک مثلث چند درجه است؟",180,[90,270,360],"مجموع زاویه‌های داخلی هر مثلث ۱۸۰ درجه است.",rot+2));
+  out.push(numericQuestion("ب.م.م دو عدد "+fa(12+2*(seed%4))+" و "+fa(18+3*(seed%3))+" را در نظر بگیر؛ کدام گزینه یک مقسوم‌علیه مشترک قطعی آن‌هاست؟",2,[3,5,7],"عدد ۲ در هر دو عدد زوجِ داده‌شده مقسوم‌علیه است.",rot+3));
+  out.push(numericQuestion("حاصل ۲ به توان ۳ چند است؟",8,[6,9,12],"۲ به توان ۳ یعنی ۲×۲×۲.",rot+1));
+ }else{
+  const x=2+(seed%6),y=3+(seed%5),z=1+(seed%4);
+  out.push(numericQuestion("ریشه‌های معادله درجه دوم x² − "+fa(x+y)+"x + "+fa(x*y)+" = ۰ کدام‌اند؟",x,[x+y,x*y,y],"عبارت را می‌توان به (x−"+x+")(x−"+y+") تجزیه کرد؛ ریشه‌ها "+x+" و "+y+" هستند.",rot));
+  out.push(numericQuestion("اگر f(x)=۲x+۳ باشد، f("+fa(x)+") چند است؟",2*x+3,[2*x,2*x+2,2*x+4],"به‌جای x مقدار داده‌شده را در تابع قرار می‌دهیم.",rot+1));
+  out.push(numericQuestion("شیب خطی که از نقاط (۰،۰) و (۲،"+fa(2*z)+") می‌گذرد چند است؟",z,[z+1,z-1,2*z],"شیب برابر تغییرات y تقسیم بر تغییرات x است.",rot+2));
+  out.push(makeQuestion("مقدار sin(۳۰°) در مثلثات پایه چیست؟",["۰","۱/۲","√۲/۲","۱"],1,"در زاویه‌های معروف، سینوس ۳۰ درجه برابر نصف است."));
+  out.push(numericQuestion("مشتق تابع f(x)=x² در x="+fa(x)+" چند است؟",2*x,[x,2*x+1,x*x],"مشتق x² برابر ۲x است؛ سپس مقدار x را جای‌گذاری می‌کنیم.",rot+3));
+ }
+ return out.slice(0,5);
+}
+const BANKS={
+ english:[
+  makeQuestion("معنی واژهٔ انگلیسی “brave” چیست؟",["ترسو","شجاع","خسته","آرام"],1,"Brave به معنی شجاع است."),
+  makeQuestion("جملهٔ “She ___ a student.” را کامل کن.",["am","are","is","be"],2,"برای فاعل مفرد سوم‌شخص از is استفاده می‌کنیم."),
+  makeQuestion("گذشتهٔ فعل “go” کدام است؟",["goed","gone","went","going"],2,"گذشته ساده go برابر went است."),
+  makeQuestion("معنی “careful” چیست؟",["مراقب","گرسنه","بلند","دیر"],0,"Careful یعنی مراقب یا بااحتیاط."),
+  makeQuestion("کدام ضمیر برای اشاره به یک کتاب به کار می‌رود؟",["he","she","it","they"],2,"برای اشیا و حیوانات معمولاً از it استفاده می‌شود."),
+  makeQuestion("جمع واژهٔ “child” چیست؟",["childs","children","childes","childrens"],1,"جمع بی‌قاعدهٔ child برابر children است."),
+  makeQuestion("کدام گزینه یک فعل است؟",["beautiful","quickly","write","blue"],2,"Write به معنی نوشتن و فعل است."),
+  makeQuestion("معنی “between” چیست؟",["داخل","بین","روی","زیر"],1,"Between برای قرارگرفتن میان دو چیز به کار می‌رود."),
+  makeQuestion("جملهٔ پرسشی درست کدام است؟",["You are happy?","Are you happy?","Happy are you.","You happy are?"],1,"در پرسش با فعل to be، فعل پیش از فاعل می‌آید."),
+  makeQuestion("کدام واژه هم‌معنی “big” است؟",["large","tiny","short","weak"],0,"Large هم‌معنی big و به معنی بزرگ است.")
+ ],
+ persian:[
+  makeQuestion("هم‌معنی واژهٔ «دلیر» کدام است؟",["ترسو","شجاع","اندوهگین","خاموش"],1,"دلیر به معنی شجاع و نترس است."),
+  makeQuestion("متضاد واژهٔ «آغاز» چیست؟",["شروع","پایان","میانه","حرکت"],1,"پایان متضاد آغاز است."),
+  makeQuestion("در جملهٔ «دانش‌آموز کتاب را خواند»، فعل کدام است؟",["دانش‌آموز","کتاب","را","خواند"],3,"فعل انجام کار یا حالت را نشان می‌دهد؛ خواند فعل جمله است."),
+  makeQuestion("کدام واژه جمع است؟",["درخت","پرندگان","مداد","خانه"],1,"پسوند «ان» در پرندگان نشانه جمع است."),
+  makeQuestion("کدام گزینه یک صفت است؟",["زیبا","دویدن","مدرسه","از"],0,"زیبا ویژگی یک اسم را بیان می‌کند."),
+  makeQuestion("در عبارت «کتابِ علی»، کدام واژه مضاف‌الیه است؟",["کتاب","علی","هر دو","هیچ‌کدام"],1,"علی پس از کسره اضافه آمده و مضاف‌الیه است."),
+  makeQuestion("کدام جمله پرسشی است؟",["امروز باران بارید.","چه زمانی می‌آیی؟","به مدرسه رفتم.","هوا سرد است."],1,"جمله پرسشی با نشانه پرسش یا واژه پرسشی همراه است."),
+  makeQuestion("معنی «کوشا» کدام است؟",["تنبَل","پرتلاش","بی‌خبر","غمگین"],1,"کوشا یعنی پرتلاش و اهل کوشش."),
+  makeQuestion("کدام واژه با «هم» ترکیب شده است؟",["همراه","کتاب","آسمان","سبز"],0,"همراه از ترکیب «هم» و «راه» ساخته شده است."),
+  makeQuestion("نشانه پایان جمله پرسشی چیست؟",["،","؛","؟","."],2,"در فارسی برای پایان جمله پرسشی از علامت سؤال استفاده می‌شود.")
+ ],
+ science:[
+  makeQuestion("گیاهان برای فتوسنتز به کدام مورد نیاز دارند؟",["نور","شن","پلاستیک","آهن‌ربا"],0,"نور یکی از نیازهای اصلی فتوسنتز است."),
+  makeQuestion("کدام اندام خون را در بدن پمپ می‌کند؟",["معده","قلب","ریه","کلیه"],1,"قلب با انقباض خود خون را در بدن به گردش درمی‌آورد."),
+  makeQuestion("آب در فشار معمولی در چه دمایی می‌جوشد؟",["۰ درجه","۵۰ درجه","۱۰۰ درجه","۲۰۰ درجه"],2,"نقطه جوش آب خالص در فشار یک اتمسفر حدود ۱۰۰ درجه سانتی‌گراد است."),
+  makeQuestion("کدام ماده رسانای خوب برق است؟",["چوب خشک","پلاستیک","مس","لاستیک"],2,"مس فلز رسانای الکتریکی خوبی است."),
+  makeQuestion("زمین به دور کدام جرم آسمانی می‌گردد؟",["ماه","خورشید","مریخ","مشتری"],1,"زمین در مدار خود به دور خورشید حرکت می‌کند."),
+  makeQuestion("کدام حالت ماده شکل و حجم مشخص دارد؟",["جامد","مایع","گاز","بخار"],0,"جامد شکل و حجم مشخص دارد."),
+  makeQuestion("کدام بخش گیاه آب را از خاک جذب می‌کند؟",["گلبرگ","ریشه","میوه","ساقه گل"],1,"ریشه آب و مواد معدنی را از خاک جذب می‌کند."),
+  makeQuestion("کدام نیرو اجسام را به سوی زمین می‌کشد؟",["اصطکاک","گرانش","مغناطیس","شناوری"],1,"گرانش نیروی جاذبه میان جرم‌هاست."),
+  makeQuestion("کدام یک منبع انرژی تجدیدپذیر است؟",["زغال‌سنگ","نفت","نور خورشید","گاز طبیعی"],2,"انرژی خورشیدی در مقیاس انسانی تجدیدپذیر است."),
+  makeQuestion("واحد اندازه‌گیری نیرو چیست؟",["متر","نیوتن","ثانیه","لیتر"],1,"نیرو با واحد نیوتن اندازه‌گیری می‌شود.")
+ ],
+ arabic:[
+  makeQuestion("معنی «کتاب» در عربی چیست؟",["خانه","کتاب","درخت","دانش‌آموز"],1,"کتاب در عربی نیز به معنی کتاب است."),
+  makeQuestion("معنی «مدرسة» چیست؟",["مدرسه","باغ","بازار","پنجره"],0,"مدرسة یعنی مدرسه."),
+  makeQuestion("جمع «طالب» کدام است؟",["طالبة","طلاب","مکتب","کتاب"],1,"جمع رایج طالب، طلاب است."),
+  makeQuestion("معنی «کبیر» چیست؟",["کوچک","بزرگ","دور","سریع"],1,"کبیر به معنی بزرگ است."),
+  makeQuestion("کدام ضمیر به معنی «من» است؟",["أنتَ","هو","أنا","نحن"],2,"أنا ضمیر متکلم مفرد و به معنی من است."),
+  makeQuestion("معنی «جمیل» چیست؟",["زیبا","زشت","نزدیک","سنگین"],0,"جمیل یعنی زیبا."),
+  makeQuestion("«هذا» معمولاً برای اشاره به چیست؟",["مفرد مذکر نزدیک","جمع مؤنث دور","دو نفر","زمان گذشته"],0,"هذا اسم اشاره مفرد مذکر نزدیک است."),
+  makeQuestion("معنی «یذهب» چیست؟",["می‌نویسد","می‌رود","می‌خورد","می‌خوابد"],1,"یذهب از فعل ذهب و به معنی می‌رود است.")
+ ],
+ social:[
+  makeQuestion("جهت مخالف شمال کدام است؟",["شرق","غرب","جنوب","شمال‌شرق"],2,"جهت مخالف شمال، جنوب است."),
+  makeQuestion("کدام وسیله برای نمایش سطح زمین به‌صورت کوچک‌شده به کار می‌رود؟",["دماسنج","نقشه","ترازو","قطب‌نما"],1,"نقشه نمایش کوچک‌شده و نمادین مکان‌هاست."),
+  makeQuestion("کدام مورد از منابع طبیعی تجدیدپذیر است؟",["باد","نفت","زغال‌سنگ","گاز طبیعی"],0,"باد منبع انرژی تجدیدپذیر است."),
+  makeQuestion("وظیفه اصلی قانون در جامعه چیست؟",["ایجاد بی‌نظمی","تنظیم روابط و حفظ حقوق","حذف همکاری","افزایش اختلاف"],1,"قانون برای تنظیم روابط و حمایت از حقوق افراد وضع می‌شود."),
+  makeQuestion("کدام قاره بزرگ‌ترین قاره جهان است؟",["اروپا","آفریقا","آسیا","استرالیا"],2,"آسیا از نظر مساحت بزرگ‌ترین قاره است."),
+  makeQuestion("کدام یک از این‌ها نمونه همکاری اجتماعی است؟",["کمک گروهی برای پاکیزگی محله","آسیب به اموال عمومی","نادیده گرفتن قانون","هدر دادن آب"],0,"همکاری برای پاکیزگی محله نمونه مشارکت اجتماعی است."),
+  makeQuestion("خط استوا زمین را به کدام دو نیم‌کره تقسیم می‌کند؟",["شرقی و غربی","شمالی و جنوبی","خشکی و آب","سرد و گرم"],1,"خط استوا نیم‌کره شمالی و جنوبی را جدا می‌کند."),
+  makeQuestion("کدام مورد از حقوق شهروندی است؟",["دسترسی به آموزش","آسیب‌زدن به دیگران","تخریب طبیعت","نادیده گرفتن حقوق دیگران"],0,"آموزش از حقوق مهم شهروندان است.")
+ ],
+ quran:[
+  makeQuestion("معنی «علم» چیست؟",["دانش","ثروت","سفر","خانه"],0,"علم به معنی دانش است."),
+  makeQuestion("کدام رفتار نشانه امانت‌داری است؟",["بازگرداندن وسیله امانتی","پنهان‌کردن وسیله دیگران","شکستن قول","نادیده‌گرفتن حق دیگران"],0,"امانت‌داری یعنی مراقبت و بازگرداندن امانت."),
+  makeQuestion("معنی «صبر» چیست؟",["شتاب","بردباری","فراموشی","خشم"],1,"صبر به معنی بردباری و شکیبایی است."),
+  makeQuestion("کدام کار نمونه کمک به دیگران است؟",["یاری به فرد نیازمند","تمسخر دیگران","اسراف","بی‌توجهی"],0,"یاری به دیگران رفتاری نیک و پسندیده است."),
+  makeQuestion("معنی «سلام» چیست؟",["درود و آرزوی سلامتی","خداحافظی","خشم","خستگی"],0,"سلام درود و آرزوی سلامتی است.")
+ ],
+ biology:[
+  makeQuestion("واحد ساختاری و عملکردی بدن جانداران چیست؟",["بافت","اندام","سلول","دستگاه"],2,"سلول واحد بنیادی ساختار و عملکرد جانداران است."),
+  makeQuestion("کدام اندامک محل اصلی فتوسنتز در گیاهان است؟",["میتوکندری","کلروپلاست","هسته","ریبوزوم"],1,"کلروپلاست دارای رنگیزه‌های فتوسنتزی است."),
+  makeQuestion("ماده ژنتیکی اصلی سلول‌های جانداران چیست؟",["DNA","نشاسته","چربی","آب"],0,"اطلاعات وراثتی عمدتاً در DNA ذخیره می‌شود."),
+  makeQuestion("کدام دستگاه بدن وظیفه انتقال خون را دارد؟",["گوارش","گردش خون","تنفس","عصبی"],1,"قلب و رگ‌ها در دستگاه گردش خون قرار دارند."),
+  makeQuestion("تولیدمثل جنسی معمولاً شامل ترکیب کدام سلول‌هاست؟",["سلول‌های ماهیچه‌ای","گامت‌ها","گلبول‌های قرمز","سلول‌های پوستی"],1,"در تولیدمثل جنسی گامت نر و ماده با هم ترکیب می‌شوند.")
+ ],
+ chemistry:[
+  makeQuestion("نماد شیمیایی اکسیژن چیست؟",["O","Ox","Og","C"],0,"نماد شیمیایی اکسیژن O است."),
+  makeQuestion("عدد اتمی نشان‌دهنده تعداد کدام ذره در هسته اتم است؟",["نوترون","پروتون","الکترون لایه آخر","مولکول"],1,"عدد اتمی برابر تعداد پروتون‌های هسته است."),
+  makeQuestion("کدام مورد یک عنصر شیمیایی است؟",["آب","نمک خوراکی","آهن","شکر"],2,"آهن عنصر است؛ آب، نمک و شکر ترکیب هستند."),
+  makeQuestion("فرمول شیمیایی آب چیست؟",["CO₂","H₂O","O₂","NaCl"],1,"هر مولکول آب دو اتم هیدروژن و یک اتم اکسیژن دارد."),
+  makeQuestion("محلول با pH کمتر از ۷ در دمای معمولی چه خاصیتی دارد؟",["اسیدی","بازی","خنثی","فلزی"],0,"pH کمتر از ۷ نشان‌دهنده خاصیت اسیدی است.")
+ ],
+ physics:[
+  makeQuestion("واحد SI نیرو چیست؟",["ژول","نیوتن","وات","پاسکال"],1,"واحد نیرو در SI نیوتن است."),
+  makeQuestion("سرعت متوسط از تقسیم کدام دو کمیت به دست می‌آید؟",["زمان بر مسافت","مسافت بر زمان","جرم بر حجم","نیرو بر سطح"],1,"سرعت متوسط برابر مسافت طی‌شده تقسیم بر زمان است."),
+  makeQuestion("واحد اندازه‌گیری انرژی چیست؟",["ژول","متر","آمپر","کلوین"],0,"انرژی در دستگاه SI با ژول اندازه‌گیری می‌شود."),
+  makeQuestion("در مدار سری، جریان الکتریکی در اجزای مدار چگونه است؟",["در همه یکسان","در هر جزء مستقل و متفاوت","همیشه صفر","فقط در باتری وجود دارد"],0,"در مدار سری یک مسیر جریان وجود دارد، پس جریان همه اجزا یکسان است."),
+  makeQuestion("کدام وسیله شدت جریان را اندازه می‌گیرد؟",["ولت‌متر","آمپرسنج","دماسنج","ترازو"],1,"آمپرسنج برای اندازه‌گیری شدت جریان به کار می‌رود.")
+ ],
+ geometry:[
+  makeQuestion("مجموع زاویه‌های داخلی مثلث چند درجه است؟",["۹۰","۱۸۰","۲۷۰","۳۶۰"],1,"مجموع زاویه‌های داخلی هر مثلث ۱۸۰ درجه است."),
+  makeQuestion("قطر دایره از مرکز می‌گذرد و چند برابر شعاع است؟",["نصف شعاع","برابر شعاع","دو برابر شعاع","سه برابر شعاع"],2,"قطر از دو شعاع تشکیل شده است."),
+  makeQuestion("مجموع زاویه‌های داخلی چهارضلعی ساده چند درجه است؟",["۱۸۰","۲۷۰","۳۶۰","۵۴۰"],2,"مجموع زاویه‌های داخلی چهارضلعی ۳۶۰ درجه است."),
+  makeQuestion("دو خط عمود بر هم چه زاویه‌ای می‌سازند؟",["۳۰ درجه","۴۵ درجه","۹۰ درجه","۱۸۰ درجه"],2,"خطوط عمود زاویه قائمه ۹۰ درجه می‌سازند."),
+  makeQuestion("چند محور تقارن دارد مربع؟",["۱","۲","۳","۴"],3,"مربع چهار محور تقارن دارد.")
+ ],
+ statistics:[
+  makeQuestion("میانگین اعداد ۲، ۴ و ۶ کدام است؟",["۳","۴","۵","۶"],1,"مجموع ۱۲ را بر تعداد داده‌ها یعنی ۳ تقسیم می‌کنیم."),
+  makeQuestion("میانه داده‌های مرتب‌شده ۱، ۳، ۵ کدام است؟",["۱","۳","۴","۵"],1,"میانه داده میانی در فهرست مرتب‌شده است."),
+  makeQuestion("احتمال رخدادی که قطعاً اتفاق می‌افتد چقدر است؟",["۰","۱/۴","۱/۲","۱"],3,"احتمال رخداد قطعی برابر ۱ است."),
+  makeQuestion("نما در مجموعه ۲، ۳، ۳، ۴ کدام است؟",["۲","۳","۴","همه برابرند"],1,"نما مقداری است که بیشترین تکرار را دارد."),
+  makeQuestion("نمودار میله‌ای بیشتر برای چه چیزی مناسب است؟",["مقایسه دسته‌ها","نمایش ساختار اتم","اندازه‌گیری دما","نمایش مدار الکتریکی"],0,"نمودار میله‌ای برای مقایسه فراوانی یا مقدار دسته‌ها مناسب است.")
+ ],
+ geography:[
+  makeQuestion("خط استوا عرض جغرافیایی چند درجه دارد؟",["۰","۳۰","۶۰","۹۰"],0,"عرض جغرافیایی خط استوا صفر درجه است."),
+  makeQuestion("کدام ابزار جهت‌یابی را نشان می‌دهد؟",["قطب‌نما","بارومتر","ترازو","زمان‌سنج"],0,"قطب‌نما جهت شمال مغناطیسی را نشان می‌دهد."),
+  makeQuestion("اقیانوس آرام در مقایسه با دیگر اقیانوس‌ها چه ویژگی‌ای دارد؟",["کوچک‌ترین است","بزرگ‌ترین است","خشک است","دریاچه است"],1,"اقیانوس آرام بزرگ‌ترین اقیانوس زمین است."),
+  makeQuestion("نقشه توپوگرافی بیشتر چه چیزی را نشان می‌دهد؟",["ناهمواری‌های سطح زمین","جمعیت هر خانواده","زبان کشورها","قیمت کالاها"],0,"نقشه توپوگرافی پستی و بلندی زمین را نشان می‌دهد."),
+  makeQuestion("کدام مورد از عوامل مؤثر بر آب‌وهواست؟",["عرض جغرافیایی","رنگ لباس","نام خیابان","تعداد مدرسه‌ها"],0,"عرض جغرافیایی بر دریافت انرژی خورشیدی و آب‌وهوا اثر دارد.")
+ ],
+ history:[
+  makeQuestion("خط زمان برای چه کاری استفاده می‌شود؟",["نمایش ترتیب رویدادها","اندازه‌گیری جرم","تعیین دما","رسم نقشه"],0,"خط زمان رویدادها را به ترتیب زمانی نمایش می‌دهد."),
+  makeQuestion("کدام منبع برای شناخت گذشته نمونه‌ای از منبع مکتوب است؟",["سند تاریخی","سنگ آذرین","ابزار اندازه‌گیری","ابر"],0,"سند، نامه و کتاب از منابع مکتوب تاریخی هستند."),
+  makeQuestion("باستان‌شناسان بیشتر چه چیزی را بررسی می‌کنند؟",["آثار مادی گذشته","پیش‌بینی هوا","حرکت سیاره‌ها","قواعد دستور زبان"],0,"باستان‌شناسی آثار مادی جوامع گذشته را مطالعه می‌کند."),
+  makeQuestion("کدام گزینه برای بررسی اعتبار یک روایت تاریخی مهم است؟",["مقایسه چند منبع","توجه به یک شایعه","نادیده‌گرفتن زمان","حذف شواهد"],0,"مقایسه منابع به سنجش اعتبار روایت کمک می‌کند."),
+  makeQuestion("سال‌های پیش از میلاد در خط زمان معمولاً در کدام سمت مبدأ قرار می‌گیرند؟",["پیش از مبدأ","پس از مبدأ","فقط بالای مبدأ","روی مبدأ"],0,"سال‌های پیش از میلاد پیش از مبدأ قراردادی تقویم قرار می‌گیرند.")
+ ],
+ sociology:[
+  makeQuestion("جامعه‌شناسی به مطالعه چه چیزی می‌پردازد؟",["جامعه و روابط اجتماعی","فقط ستاره‌ها","ساختار سنگ‌ها","واکنش‌های شیمیایی"],0,"جامعه‌شناسی روابط و پدیده‌های اجتماعی را مطالعه می‌کند."),
+  makeQuestion("کدام مورد نمونه یک نهاد اجتماعی است؟",["خانواده","دماسنج","سلول","کوه"],0,"خانواده یکی از نهادهای بنیادین اجتماعی است."),
+  makeQuestion("هنجار اجتماعی به چه معناست؟",["قاعده پذیرفته‌شده رفتار","یک عنصر شیمیایی","واحد اندازه‌گیری","نوعی نقشه"],0,"هنجارها انتظارات و قواعد رفتاری پذیرفته‌شده در جامعه‌اند."),
+  makeQuestion("کدام مورد نمونه همکاری اجتماعی است؟",["کار گروهی برای حل مسئله محله","تخریب اموال عمومی","نادیده‌گرفتن مسئولیت","پخش اطلاعات نادرست"],0,"همکاری گروهی می‌تواند به حل مسائل مشترک کمک کند."),
+  makeQuestion("فرهنگ شامل کدام موارد است؟",["باورها، ارزش‌ها و شیوه‌های زندگی","فقط آب‌وهوا","فقط منابع معدنی","فقط اندازه جمعیت"],0,"فرهنگ مجموعه‌ای از باورها، ارزش‌ها و الگوهای زندگی است.")
+ ],
+ tech:[
+  makeQuestion("برای ذخیره امن فایل مهم، کدام کار بهتر است؟",["داشتن نسخه پشتیبان","پاک‌کردن فایل اصلی","انتشار رمز عبور","خاموش‌کردن ناگهانی دستگاه"],0,"نسخه پشتیبان از ازدست‌رفتن اطلاعات جلوگیری می‌کند."),
+  makeQuestion("واحد اصلی اندازه‌گیری داده در رایانه چیست؟",["بایت","متر","لیتر","نیوتن"],0,"بایت واحد رایج اندازه‌گیری داده است."),
+  makeQuestion("کدام گزینه گذرواژه قوی‌تری می‌سازد؟",["ترکیب طولانی حروف و عدد و نماد","نام کوچک","۱۲۳۴۵۶","تاریخ تولد"],0,"گذرواژه طولانی و غیرقابل‌حدس امنیت بیشتری دارد."),
+  makeQuestion("کاربرد صفحه‌گسترده چیست؟",["سازمان‌دهی داده و محاسبه","اندازه‌گیری فشار هوا","تولید برق","ترسیم نقشه جغرافیایی"],0,"صفحه‌گسترده برای کار با جدول‌ها و محاسبات مناسب است."),
+  makeQuestion("برای ارزیابی یک منبع اینترنتی کدام کار مفیدتر است؟",["بررسی نویسنده و منبع","پذیرفتن هر مطلب","توجه فقط به رنگ صفحه","ارسال فوری به دیگران"],0,"بررسی نویسنده، تاریخ و منابع به ارزیابی اعتبار کمک می‌کند.")
+ ],
+ workshop:[
+  makeQuestion("پیش از استفاده از ابزار کارگاه چه کاری لازم است؟",["خواندن دستورالعمل و رعایت نکات ایمنی","استفاده بدون بررسی","شوخی با ابزار","بی‌توجهی به اطراف"],0,"شناخت ابزار و رعایت دستورالعمل ایمنی ضروری است."),
+  makeQuestion("برای اندازه‌گیری طول معمولاً از چه ابزاری استفاده می‌شود؟",["خط‌کش","ترازو","دماسنج","قطب‌نما"],0,"خط‌کش برای اندازه‌گیری طول به کار می‌رود."),
+  makeQuestion("کدام مرحله در حل یک مسئله فنی مناسب است؟",["شناسایی مسئله و برنامه‌ریزی","شروع تصادفی","نادیده‌گرفتن نیازها","حذف آزمایش"],0,"ابتدا باید مسئله و نیازها مشخص شود."),
+  makeQuestion("چرا باید ابزار را پس از کار در جای خودش گذاشت؟",["برای نظم و ایمنی","برای گم‌شدن آسان‌تر","برای آسیب‌دیدن","برای کندشدن کار"],0,"نگهداری درست ابزار نظم و ایمنی را افزایش می‌دهد."),
+  makeQuestion("نمونه اولیه یک محصول برای چیست؟",["آزمایش ایده و یافتن ایرادها","فروش قطعی محصول","جایگزینی همه بررسی‌ها","پنهان‌کردن نقص‌ها"],0,"نمونه اولیه برای آزمودن طرح و اصلاح آن ساخته می‌شود.")
+ ]
+};
+function getSubjectBank(){
+ const s=subject.toLowerCase();
+ if(s.includes("ریاضی"))return makeMathQuestions();
+ if(s.includes("انگلیسی")||s.includes("زبان"))return BANKS.english;
+ if(s.includes("فارسی")||s.includes("ادبیات")||s.includes("نگارش"))return BANKS.persian;
+ if(s.includes("عربی"))return BANKS.arabic;
+ if(s.includes("قرآن")||s.includes("دینی")||s.includes("آسمان"))return BANKS.quran;
+ if(s.includes("اجتماعی")||s.includes("مدنی"))return BANKS.social;
+ if(s.includes("زیست"))return BANKS.biology;
+ if(s.includes("شیمی"))return BANKS.chemistry;
+ if(s.includes("فیزیک"))return BANKS.physics;
+ if(s.includes("هندسه"))return BANKS.geometry;
+ if(s.includes("آمار"))return BANKS.statistics;
+ if(s.includes("جغراف"))return BANKS.geography;
+ if(s.includes("تاریخ"))return BANKS.history;
+ if(s.includes("جامعه"))return BANKS.sociology;
+ if(s.includes("فنی")||s.includes("مهارت"))return BANKS.tech;
+ if(s.includes("کارگاه")||s.includes("کار و فناوری"))return BANKS.workshop;
+ if(s.includes("علوم"))return BANKS.science;
+ return BANKS.science;
+}
+function makeQuestions(){
+ const source=getSubjectBank();
+ if(subject.includes("ریاضی"))return source;
+ const start=((chapter-1)*2+(selectedStage-1)*3)%source.length;
+ const result=[];
+ for(let i=0;i<5;i++)result.push(source[(start+i)%source.length]);
+ return result;
+}
+function renderQuestion(){
+ const q=questions[questionIndex];answered=false;
+ $("quizProgress").textContent="سؤال "+fa(questionIndex+1)+" از "+fa(questions.length)+" · پاسخ درست: "+fa(correctCount);
+ $("quizProgressBar").style.width=(questionIndex/questions.length*100)+"%";
+ $("questionText").textContent=q.text;
+ $("answerFeedback").textContent="";
+ $("answerOptions").innerHTML="";
+ $("nextQuestionBtn").disabled=true;$("nextQuestionBtn").classList.remove("hidden");
+ $("finishStageBtn").classList.add("hidden");
+ q.options.forEach((value,i)=>{
+  const b=document.createElement("button");b.type="button";b.className="stage";b.textContent=String.fromCharCode(65+i)+" · "+value;
+  b.addEventListener("click",()=>chooseAnswer(i));$("answerOptions").append(b);
+ });
+}
+function chooseAnswer(i){
+ if(answered)return;answered=true;
+ const q=questions[questionIndex],buttons=Array.from($("answerOptions").children);
+ buttons.forEach((b,index)=>{b.disabled=true;if(index===q.correct)b.style.borderColor="#57df9b";if(index===i&&i!==q.correct)b.style.borderColor="#ff7185"});
+ if(i===q.correct){
+  correctCount++;
+  $("answerFeedback").textContent="✅ آفرین! پاسخ درست است. "+q.explanation;
+  if(rewardEligible){record.xp+=10;record.coins+=5;saveRecord()}
+ }else $("answerFeedback").textContent="پاسخ درست: "+q.options[q.correct]+". "+q.explanation;
+ $("quizProgress").textContent="سؤال "+fa(questionIndex+1)+" از "+fa(questions.length)+" · پاسخ درست: "+fa(correctCount);
+ $("nextQuestionBtn").disabled=false;
+ if(questionIndex===questions.length-1){$("nextQuestionBtn").classList.add("hidden");$("finishStageBtn").classList.remove("hidden");$("quizProgressBar").style.width="100%"}
+}
+function nextQuestion(){if(!answered||questionIndex>=questions.length-1)return;questionIndex++;renderQuestion()}
+function finishStage(){
+ if(!answered||questionIndex!==questions.length-1)return;
+ const done=completed();
+ if(selectedStage===done+1)record.stageProgress[progressKey]=selectedStage;
+ if(!saveRecord()){alert("ذخیره انجام نشد. فضای ذخیره‌سازی مرورگر را بررسی کن.");return}
+ $("quizArea").classList.add("hidden");$("detailPanel").classList.add("hidden");$("mapPanel").classList.remove("hidden");render();
+ $("progressText").textContent="مرحله‌های تکمیل‌شده: "+fa(completed())+" از ۱۰ · امتیاز این مرحله: "+fa(correctCount)+" از ۵";
+}
 function showMap(){$("detailPanel").classList.add("hidden");$("mapPanel").classList.remove("hidden")}
 function goBack(){location.href="index.html"}
-if(loadRecord())render();else{$("stageGrid").innerHTML="<p class='muted'>برای مشاهده و ذخیره مرحله‌ها، ابتدا در سایت اصلی وارد حساب خودت شو و سپس دوباره فصل را باز کن.</p>";}
+if(loadRecord())render();
+else $("stageGrid").innerHTML="<p class='muted'>برای مشاهده و ذخیره مرحله‌ها، ابتدا در سایت اصلی وارد حساب خودت شو و سپس دوباره فصل را باز کن.</p>";
 </script><div id="playerProfileDock"><div class="profile-mini"><img id="profileDockImg" alt="تصویر بازیکن"><span id="profileDockName">بازیکن</span></div><button type="button" onclick="openPlayerProfileEditor()">🧙 پروفایل من</button></div>
 <div id="playerProfileModal" aria-modal="true" role="dialog"><div class="profile-card"><h2>🧙 پروفایل ماجراجو</h2><p id="profileWelcome">شخصیتت را انتخاب کن و ماجراجویی را شخصی‌سازی کن.</p><label>عکس پروفایل</label><label class="choose-photo-btn" for="profilePhotoFile">📷 انتخاب عکس دلخواه</label><input id="profilePhotoFile" class="choose-photo-input" type="file" accept="image/*"><p id="profilePhotoStatus">هنوز عکسی انتخاب نشده است.</p><p>یا یکی از شخصیت‌های آماده را انتخاب کن:</p><div class="avatar-options" id="profileAvatarOptions"></div><label>عنوان بازیکن</label><select id="profileTitle"><option>شوالیه ماجراجوی ریاضی</option><option>قهرمان دانایی</option><option>جادوگر حل مسئله</option><option>کاوشگر دانش</option><option>استاد معماها</option></select><div class="actions"><button type="button" onclick="savePlayerProfile()">ذخیره پروفایل</button><button type="button" class="cancel" onclick="closePlayerProfileEditor()">بستن</button></div><p id="profileSaveMessage"></p></div></div>
 <style id="player-profile-style">#playerProfileModal .choose-photo-btn{display:block;text-align:center;padding:14px 12px;margin:8px 0;background:linear-gradient(135deg,#168bd2,#4264d8);color:#fff;border:0;border-radius:12px;font:700 15px Tahoma;cursor:pointer}.choose-photo-input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}#playerProfileModal #profilePhotoStatus{margin:0 0 10px;color:#8fe8ff;font-size:12px}
