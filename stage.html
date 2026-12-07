@@ -75,7 +75,7 @@ function saveRecord(){
  db[username].state=record;
  try{localStorage.setItem(accountKey,JSON.stringify(db));return true}catch(e){return false}
 }
-const progressKey=[grade,subject,chapter].join("|");
+const progressKey=[grade,track,subject,chapter].join("|");
 function completed(){return Number(record.stageProgress[progressKey]||0)}
 function render(){
  if(!chapterTitle){$("crumb").textContent="پایه "+fa(grade)+" · "+subject+" · فصل "+fa(chapter);$("pageTitle").textContent="اطلاعات این فصل هنوز تأیید نشده است";$("mapPanel").innerHTML="<h2>اطلاع‌رسانی</h2><p class=\"muted\">برای جلوگیری از سؤال‌ها و فصل‌های نامرتبط، این کتاب تا زمان بررسی فهرست رسمی و آماده‌شدن سؤال‌های اختصاصی فعال نمی‌شود.</p><button class=\"btn secondary\" type=\"button\" onclick=\"goBack()\">بازگشت به درس‌ها</button>";$("detailPanel").classList.add("hidden");return;}
