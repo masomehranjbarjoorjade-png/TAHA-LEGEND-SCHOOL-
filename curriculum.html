@@ -2,7 +2,11 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#081321"><title>بانک درس و سؤال | TAHA LEGEND SCHOOL 2</title>
+<meta name="theme-color" content="#081321">
+<meta name="application-name" content="TAHA LEGEND SCHOOL 2">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.svg"><title>بانک درس و سؤال | TAHA LEGEND SCHOOL 2</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
 :root{color-scheme:dark;--bg:#080d1b;--panel:#111a2e;--panel2:#17233c;--line:#293b5c;--txt:#f4f7ff;--muted:#a9b8d2;--blue:#43b7ff;--cyan:#4ce5e1;--gold:#ffc95c;--green:#57df9b}
@@ -74,4 +78,13 @@ function showQuestion(){let q=questions[qIndex];document.getElementById('questio
 function answer(i,q){let bs=[...document.querySelectorAll('#answers button')];bs.forEach((b,j)=>{b.disabled=true;if(j===q.c)b.classList.add('correct');if(j===i&&i!==q.c)b.classList.add('wrong')});if(i===q.c)score++;document.getElementById('feedback').textContent=(i===q.c?'آفرین، درست بود. ':'پاسخ درست مشخص شد. ')+q.e;document.getElementById('next').disabled=false}
 document.getElementById('next').onclick=()=>{if(qIndex<questions.length-1){qIndex++;showQuestion()}else{document.getElementById('question').textContent='نتیجه: '+score+' از '+questions.length+' پاسخ درست';document.getElementById('answers').innerHTML='';document.getElementById('feedback').textContent='این آزمون نمونه و تمرینی بود.';document.getElementById('next').disabled=true;document.getElementById('next').textContent='آزمون تمام شد'}};
 grade.onchange=render;track.onchange=render;filter.onchange=render;render();
-</script></body></html>
+</script>
+<script id="school-pwa-worker">
+if("serviceWorker" in navigator){
+ window.addEventListener("load",function(){
+  navigator.serviceWorker.register("./service-worker.js",{scope:"./"})
+   .catch(function(error){console.warn("School PWA:",error);});
+ });
+}
+</script>
+</body></html>
