@@ -309,9 +309,9 @@ function openFriendDuel(){if(!hasDuelRank()){toast("برای درخواست مب
 $("lang").onchange=e=>{lang=e.target.value;localStorage.setItem("tl_lang",lang);applyLang();renderGrades();renderRanks()};
 async function registerSchoolUser(){let u=$("username").value.trim().replace(/\s+/g," "),p=$("userpass").value;if(!/^[A-Za-z0-9_ \u0600-\u06FF]{3,18}$/.test(u)){$("authMessage").textContent="نام کاربری باید ۳ تا ۱۸ نویسه باشد.";return}if(p.length<6){$("authMessage").textContent="رمز عبور باید حداقل ۶ نویسه باشد.";return}let db=accountDB();if(db[u]){$("authMessage").textContent="این نام کاربری قبلاً ثبت شده است.";return}db[u]={passHash:await hashPassword(p),state:{xp:0,coins:0,rank:1,owned:[1],nameTickets:0}};localStorage.setItem("tahaLegendSchool2Accounts",JSON.stringify(db));enterSchoolUser(u,db[u].state)}
 async function loginSchoolUser(){let u=$("username").value.trim().replace(/\s+/g," "),p=$("userpass").value,db=accountDB();if(!db[u]){$("authMessage").textContent="حساب پیدا نشد؛ ابتدا ثبت‌نام کن.";return}if(await hashPassword(p)!==db[u].passHash){$("authMessage").textContent="رمز عبور اشتباه است.";return}enterSchoolUser(u,db[u].state||{xp:0,coins:0,rank:1,owned:[1],nameTickets:0})}
-function enterSchoolUser(u,s){profile=u;localStorage.setItem('tls2_active_user',u);window.dispatchEvent(new Event("player-account-changed"));state=Object.assign({xp:0,coins:0,rank:1,owned:[1],nameTickets:0},s||{});const db=accountDB(),entry=db[u];if(!state.playerId||Object.entries(db).some(([n,v])=>n!==u&&v.state&&v.state.playerId===state.playerId)){state.playerId=makePlayerId(db,u)}if(entry){entry.state=state;localStorage.setItem('tahaLegendSchool2Accounts',JSON.stringify(db))}$("playerPublicId").textContent=state.playerId;applyTheme(localStorage.getItem("tls_theme")||"dark");$("signup").classList.add("hidden");$("app").classList.remove("hidden");$("hello").textContent=t("hello")+"، "+profile+"!";applyLang();save();renderRanks()}
+function enterSchoolUser(u,s){document.body.classList.add("tls2-authenticated");profile=u;localStorage.setItem('tls2_active_user',u);window.dispatchEvent(new Event("player-account-changed"));state=Object.assign({xp:0,coins:0,rank:1,owned:[1],nameTickets:0},s||{});const db=accountDB(),entry=db[u];if(!state.playerId||Object.entries(db).some(([n,v])=>n!==u&&v.state&&v.state.playerId===state.playerId)){state.playerId=makePlayerId(db,u)}if(entry){entry.state=state;localStorage.setItem('tahaLegendSchool2Accounts',JSON.stringify(db))}$("playerPublicId").textContent=state.playerId;applyTheme(localStorage.getItem("tls_theme")||"dark");$("signup").classList.add("hidden");$("app").classList.remove("hidden");$("hello").textContent=t("hello")+"، "+profile+"!";applyLang();save();renderRanks()}
 $("join").onclick=registerSchoolUser;$("login").onclick=loginSchoolUser;
-$("logout").onclick=()=>{$("app").classList.add("hidden");$("signup").classList.remove("hidden");profile=null;$("userpass").value=""};
+$("logout").onclick=()=>{document.body.classList.remove("tls2-authenticated");$("app").classList.add("hidden");$("signup").classList.remove("hidden");profile=null;$("userpass").value=""};
 applyLang();renderGrades();renderRanks();
 
 let nameChallengeIndex=0,nameChallengeActive=false;
@@ -592,4 +592,9 @@ header button,.top button,.card button,.rank button,.settings-card button,.name-
 #signup .formline button{color:#fff!important}
 </style>
 <script id="pwa-install-setup">(function(){if(!("serviceWorker" in navigator))return;window.addEventListener("load",function(){navigator.serviceWorker.register("./service-worker.js",{scope:"./"}).catch(function(e){console.warn("PWA offline support:",e);});});})();</script>
+<style id="settings-only-after-login">
+/* The account settings control belongs only to signed-in students. */
+body:not(.tls2-authenticated) #settingsBtn{display:none!important}
+body.tls2-authenticated #settingsBtn{display:inline-flex!important}
+</style>
 </body></html>
