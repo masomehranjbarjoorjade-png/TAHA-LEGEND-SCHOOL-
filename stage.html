@@ -1597,10 +1597,10 @@ function getSubjectBank(){
  const s=subject.toLowerCase();
  if(s.includes("ریاضی"))return makeMathQuestions();
  if(s.includes("انگلیسی")||s.includes("زبان"))return BANKS.english;
- if(s.includes("فارسی")||s.includes("ادبیات")||s.includes("نگارش"))return BANKS.persian;
+ if(s.includes("فارسی")||s.includes("ادبیات")||s.includes("ادبی ")||s.includes("نگارش"))return BANKS.persian;
  if(s.includes("عربی"))return BANKS.arabic;
- if(s.includes("قرآن")||s.includes("دینی")||s.includes("آسمان"))return BANKS.quran;
- if(s.includes("اجتماعی")||s.includes("مدنی"))return BANKS.social;
+ if(s.includes("قرآن")||s.includes("دینی")||s.includes("دین و زندگی")||s.includes("آسمان"))return BANKS.quran;
+ if(s.includes("اجتماعی")||s.includes("مدنی")||s.includes("اقتصاد")||s.includes("هویت"))return BANKS.social;
  if(s.includes("زیست"))return BANKS.biology;
  if(s.includes("شیمی"))return BANKS.chemistry;
  if(s.includes("فیزیک"))return BANKS.physics;
@@ -1608,11 +1608,11 @@ function getSubjectBank(){
  if(s.includes("آمار"))return BANKS.statistics;
  if(s.includes("جغراف"))return BANKS.geography;
  if(s.includes("تاریخ"))return BANKS.history;
- if(s.includes("جامعه"))return BANKS.sociology;
- if(s.includes("فنی")||s.includes("مهارت"))return BANKS.tech;
+ if(s.includes("جامعه")||s.includes("فلسفه")||s.includes("روان"))return BANKS.sociology;
+ if(s.includes("فنی")||s.includes("مهارت")||s.includes("تربیت بدنی")||s.includes("هنر"))return BANKS.tech;
  if(s.includes("کارگاه")||s.includes("کار و فناوری"))return BANKS.workshop;
  if(s.includes("علوم"))return BANKS.science;
- return BANKS.science;
+ return BANKS.social;
 }
 let usingGeneralBank=false;
 function makeQuestions(){
