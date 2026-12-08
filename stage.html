@@ -52,6 +52,7 @@
  </div>
  <button class="btn secondary" type="button" onclick="showMap()">بازگشت به نقشه</button>
 </section></main>
+<script src="./hamyar-bank.js?v=20261208"></script>
 <script>
 "use strict";
 const SITE="school2";
@@ -1595,37 +1596,47 @@ CHAPTER_QUESTIONS["10|trackHuman|آمادگی دفاعی|2"]=[makeQuestion("هد
 CHAPTER_QUESTIONS["10|trackHuman|آمادگی دفاعی|3"]=[makeQuestion("پدافند غیرعامل به چه معناست؟",["اقدام‌های غیرمسلحانه برای کاهش آسیب‌پذیری","افزایش خطر در ساختمان","نادیده‌گرفتن هشدارها","توقف خدمات ضروری"],0,"پدافند غیرعامل با اقدام‌های غیرمسلحانه آسیب‌پذیری را کاهش می‌دهد."),makeQuestion("کدام ویژگی در ایمنی ساختمان اهمیت دارد؟",["رعایت استانداردها و مسیرهای خروج ایمن","مسدودکردن راه خروج","نگهداری وسایل سنگین در ارتفاع","نادیده‌گرفتن هشدارها"],0,"رعایت استانداردها و بازبودن مسیرهای خروج، ایمنی را افزایش می‌دهد.")];
 function getSubjectBank(){
  const s=subject.toLowerCase();
- if(s.includes("ریاضی"))return makeMathQuestions();
+ if(s.includes("آمار"))return BANKS.statistics;
+ if(s.includes("ریاضی")||s.includes("حسابان")||s.includes("گسسته"))return makeMathQuestions();
  if(s.includes("انگلیسی")||s.includes("زبان"))return BANKS.english;
- if(s.includes("فارسی")||s.includes("ادبیات")||s.includes("ادبی ")||s.includes("نگارش"))return BANKS.persian;
+ if(s.includes("نگارش"))return BANKS.persian;
+ if(s.includes("فارسی")||s.includes("ادبیات")||s.includes("علوم و فنون"))return BANKS.persian;
  if(s.includes("عربی"))return BANKS.arabic;
- if(s.includes("قرآن")||s.includes("دینی")||s.includes("دین و زندگی")||s.includes("آسمان"))return BANKS.quran;
- if(s.includes("اجتماعی")||s.includes("مدنی")||s.includes("اقتصاد")||s.includes("هویت"))return BANKS.social;
+ if(s.includes("قرآن")||s.includes("دینی")||s.includes("دین و زندگی")||s.includes("آسمان")||s.includes("از من تا خدا"))return BANKS.quran;
+ if(s.includes("اقتصاد"))return BANKS.social;
  if(s.includes("زیست"))return BANKS.biology;
  if(s.includes("شیمی"))return BANKS.chemistry;
  if(s.includes("فیزیک"))return BANKS.physics;
  if(s.includes("هندسه"))return BANKS.geometry;
- if(s.includes("آمار"))return BANKS.statistics;
  if(s.includes("جغراف"))return BANKS.geography;
  if(s.includes("تاریخ"))return BANKS.history;
- if(s.includes("جامعه")||s.includes("فلسفه")||s.includes("روان"))return BANKS.sociology;
- if(s.includes("فنی")||s.includes("مهارت")||s.includes("تربیت بدنی")||s.includes("هنر"))return BANKS.tech;
- if(s.includes("کارگاه")||s.includes("کار و فناوری"))return BANKS.workshop;
+ if(s.includes("جامعه")||s.includes("فلسفه")||s.includes("روان")||s.includes("منطق"))return BANKS.sociology;
+ if(s.includes("کارگاه")||s.includes("کار و فناوری")||s.includes("فنی")||s.includes("مهارت"))return BANKS.workshop;
+ if(s.includes("تفکر"))return BANKS.social;
+ if(s.includes("سلامت")||s.includes("بهداشت"))return BANKS.biology;
+ if(s.includes("محیط زیست"))return BANKS.science;
+ if(s.includes("هنر"))return BANKS.tech;
  if(s.includes("علوم"))return BANKS.science;
  return BANKS.social;
 }
 let usingGeneralBank=false;
+let usingHamyarBank=false;
 function makeQuestions(){
  const key=[grade,track,subject,chapter].join("|");
  const exact=CHAPTER_QUESTIONS[key];
- usingGeneralBank=!Array.isArray(exact)||exact.length===0;
- if(!usingGeneralBank)return exact;
+ usingGeneralBank=false;usingHamyarBank=false;
+ if(Array.isArray(exact)&&exact.length)return exact;
+ const aligned=window.TAHA_HAMYAR_BANK&&window.TAHA_HAMYAR_BANK.getQuestions(grade,track,subject,chapter,params.get("title")||"");
+ if(Array.isArray(aligned)&&aligned.length){usingHamyarBank=true;return aligned;}
+ usingGeneralBank=true;
  const general=getSubjectBank();
- return Array.isArray(general)&&general.length?general.slice(0,5):[];
+ if(!Array.isArray(general)||!general.length)return [];
+ const start=((Math.max(1,chapter)-1)*5)%general.length;
+ return Array.from({length:Math.min(5,general.length)},(_,i)=>general[(start+i)%general.length]);
 }
 function renderQuestion(){
  const q=questions[questionIndex];answered=false;
- $("quizProgress").textContent=(usingGeneralBank?"تمرین پایهٔ درس · ":"سؤال‌های اختصاصی فصل · ")+"سؤال "+fa(questionIndex+1)+" از "+fa(questions.length)+" · پاسخ درست: "+fa(correctCount);
+ $("quizProgress").textContent=(usingHamyarBank?"سؤال‌های تألیفی هم‌راستا با درس‌های همیار · ":usingGeneralBank?"تمرین پایهٔ درس · ":"سؤال‌های اختصاصی فصل · ")+"سؤال "+fa(questionIndex+1)+" از "+fa(questions.length)+" · پاسخ درست: "+fa(correctCount);
  $("quizProgressBar").style.width=(questionIndex/questions.length*100)+"%";
  $("questionText").textContent=q.text;
  $("answerFeedback").textContent="";
