@@ -463,4 +463,81 @@ function useNameTicket(){if(!profile)return;if((state.nameTickets||0)<1){alert('
 </style>
 <script id="user-requested-header-script">
 (()=>{const brand=document.querySelector('.school2-brand'),tools=document.querySelector('.top>.formline'),old=brand&&brand.querySelector('.school2-brand-title');if(!brand||!tools||!old)return;old.textContent='TAHA LEGEND';tools.appendChild(old);const name=document.createElement('div');name.className='school2-brand-title player-name-heading';name.id='playerNameHeaderTitle';name.textContent=(document.getElementById('headerProfileName')||{}).textContent||'مهمان';brand.insertBefore(name,brand.firstChild);const source=document.getElementById('headerProfileName');if(source){const sync=()=>{name.textContent=source.textContent||'مهمان'};sync();new MutationObserver(sync).observe(source,{childList:true,characterData:true,subtree:true})}})();
-</script></body></html>
+</script>
+<style id="legend-settings-page-override">
+/* Full-screen in-site settings page with reliable touch scrolling */
+#settingsModal.show{display:block!important;position:fixed!important;inset:0!important;width:100%!important;height:100vh!important;height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important;padding:10px 8px calc(26px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
+#settingsModal.show .settings-card{display:block!important;position:relative!important;width:min(650px,100%)!important;max-width:650px!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;margin:0 auto 18px!important;box-sizing:border-box!important;touch-action:pan-y!important}
+#settingsModal .settings-card input[type=password],#settingsModal .settings-card input[type=text]{display:block;width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #405b82;background:#0b1528;color:#fff;margin:7px 0 12px}
+#settingsModal .settings-card .rename-settings-block{border:1px solid #4b78ad;border-radius:14px;padding:14px;margin:16px 0;background:#0b1528}
+#settingsModal .settings-card .rename-settings-block label{display:block;margin:10px 0 4px;color:#c5d3e2;font-size:13px}
+#settingsModal .settings-card .rename-settings-block .rename-msg{min-height:28px;color:#ffd36b;line-height:1.8;font-size:13px}
+#settingsModal .settings-card .filter-setting{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #405b82;padding:12px;border-radius:12px;margin:12px 0}
+#settingsModal .settings-card .filter-setting input{width:auto;transform:scale(1.2)}
+@media(max-width:600px){#settingsModal.show{padding:8px 7px calc(24px + env(safe-area-inset-bottom))!important}#settingsModal.show .settings-card{padding:15px!important}}
+</style>
+<script id="legend-settings-page-rename">
+(function(){
+  const el=id=>document.getElementById(id);
+  function ensureExtraSettings(){
+    const card=document.querySelector("#settingsModal .settings-card");
+    if(!card||el("legendRenameBlock"))return;
+    const block=document.createElement("section");
+    block.id="legendRenameBlock";
+    block.className="rename-settings-block";
+    block.innerHTML='<h3>✏️ تغییر نام کاربری همین حساب</h3><p>رمز عبور، شناسه، امتیازها و پیشرفتت حفظ می‌شود؛ فقط نام ورود تغییر می‌کند.</p><label for="legendCurrentPass">رمز عبور فعلی</label><input id="legendCurrentPass" type="password" autocomplete="current-password" placeholder="رمز فعلی حساب"><label for="legendNewName">نام کاربری جدید</label><input id="legendNewName" type="text" maxlength="18" autocomplete="username" placeholder="نام جدید (۳ تا ۱۸ نویسه)"><button class="secondary" type="button" onclick="renameLegendAccount()">ذخیره نام جدید</button><div class="rename-msg" id="legendRenameMessage" aria-live="polite"></div>';
+    const heading=Array.from(card.querySelectorAll("h3")).find(x=>x.textContent.includes("تغییر نام حساب"));
+    if(heading){const oldTools=heading.nextElementSibling;heading.remove();if(oldTools&&oldTools.classList.contains("name-tools"))oldTools.remove()}
+    const idBlock=card.querySelector(".setting-id");
+    if(idBlock)idBlock.insertAdjacentElement("afterend",block);else card.insertBefore(block,card.firstChild.nextSibling);
+    const filter=document.createElement("div");
+    filter.className="filter-setting";
+    filter.innerHTML='<span><b>فعال‌سازی فیلتر محتوای آموزشی</b><small style="display:block;color:#b9c9e4;margin-top:4px">ذخیره انتخاب در تنظیمات حساب</small></span><input id="legendContentFilter" type="checkbox">';
+    block.insertAdjacentElement("afterend",filter);
+    const saveButton=document.createElement("button");
+    saveButton.type="button";saveButton.className="secondary";saveButton.textContent="ذخیره تنظیمات";
+    saveButton.onclick=function(){state.contentFilter=el("legendContentFilter").checked;save();toast("تنظیمات ذخیره شد.")};
+    filter.insertAdjacentElement("afterend",saveButton);
+  }
+  const originalOpen=window.openSettings;
+  window.openSettings=function(){
+    if(typeof originalOpen==="function")originalOpen();
+    ensureExtraSettings();
+    if(el("legendContentFilter"))el("legendContentFilter").checked=!!state.contentFilter;
+    if(el("legendCurrentPass"))el("legendCurrentPass").value="";
+    if(el("legendNewName"))el("legendNewName").value="";
+    if(el("legendRenameMessage"))el("legendRenameMessage").textContent="";
+    const modal=el("settingsModal");if(modal)modal.scrollTop=0;
+  };
+  window.renameLegendAccount=async function(){
+    if(!profile)return;
+    const oldName=profile,pass=el("legendCurrentPass").value;
+    const next=el("legendNewName").value.trim().replace(/\s+/g," ");
+    const msg=el("legendRenameMessage");
+    if(!pass){msg.textContent="رمز عبور فعلی را وارد کن.";return}
+    if(!/^[A-Za-z0-9_ \u0600-\u06FF]{3,18}$/.test(next)){msg.textContent="نام جدید باید ۳ تا ۱۸ نویسه باشد.";return}
+    if(next===oldName){msg.textContent="این همان نام فعلی است.";return}
+    const db=accountDB(),entry=db[oldName];
+    if(!entry){msg.textContent="حساب فعلی پیدا نشد.";return}
+    if(await hashPassword(pass)!==entry.passHash){msg.textContent="رمز عبور فعلی درست نیست.";return}
+    if(db[next]){msg.textContent="این نام قبلاً ثبت شده است؛ نام دیگری انتخاب کن.";return}
+    entry.state=state;db[next]=entry;delete db[oldName];
+    localStorage.setItem("tahaLegendSchool2Accounts",JSON.stringify(db));
+    const backup=localStorage.getItem("tls2_full_backup_"+oldName);
+    if(backup){localStorage.setItem("tls2_full_backup_"+next,backup);localStorage.removeItem("tls2_full_backup_"+oldName)}
+    profile=next;
+    localStorage.setItem("tls2_active_user",next);
+    const hello=el("hello");if(hello)hello.textContent=t("hello")+"، "+next+"!";
+    const badge=el("userBadge");if(badge)badge.textContent=next;
+    const headerName=el("headerProfileName");if(headerName)headerName.textContent=next;
+    const dockName=el("profileDockName");if(dockName)dockName.textContent=next;
+    save();window.dispatchEvent(new Event("player-account-changed"));
+    el("legendCurrentPass").value="";el("legendNewName").value="";
+    msg.textContent="نام کاربری تغییر کرد؛ رمز عبور و پیشرفت قبلی حفظ شد.";
+    toast("نام حساب تغییر کرد.");
+  };
+  window.addEventListener("keydown",e=>{if(e.key==="Escape"&&el("settingsModal")?.classList.contains("show"))closeSettings()});
+})();
+</script>
+
+</body></html>
