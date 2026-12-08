@@ -540,4 +540,29 @@ function useNameTicket(){if(!profile)return;if((state.nameTickets||0)<1){alert('
 })();
 </script>
 
+
+<style id="legend-gold-black-content-theme">
+/* Gold/black panels are fixed for readability, even with a light page background */
+.hero,.panel,.card,.rank,.settings-card,.name-card,.book,.book-card,.chapter,.chapter-card,
+.lesson,.lesson-card,.experiment,.formula,.grade-card,.subject-card,#ranksGrid .rank,
+#chaptersSection .card,.settings-modal .settings-card{
+ background:linear-gradient(145deg,#1c1a16,#090909)!important;
+ color:#fff8e8!important;border:1px solid #b98a2d!important;
+ box-shadow:0 10px 26px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,220,140,.08)!important;
+}
+.hero h1,.hero h2,.panel h2,.card h3,.rank h3,.rank b,.section h2,
+.settings-card h2,.settings-card h3,.name-card h2,#ranksGrid .rank b{
+ color:#f5d987!important;
+}
+.hero p,.panel p,.card p,.rank p,.settings-card p,.name-card p,.lesson,.muted,
+#ranksGrid .rank p{color:#e8dfcc!important}
+#ranksGrid .rank{border-color:#b98a2d!important}
+#ranksGrid .rank button,.settings-card button:not(.secondary){
+ background:linear-gradient(135deg,#ffe39a,#c28a24)!important;color:#15110a!important;border:0!important;
+}
+.settings-card button.secondary{background:#252018!important;color:#ffe7a7!important;border:1px solid #b98a2d!important}
+.settings-card select,.settings-card input,.name-card input{background:#080808!important;color:#fff8e8!important;border:1px solid #b98a2d!important}
+.tag,.pill{background:#242017!important;border-color:#a47b2c!important;color:#ffe7a7!important}
+body{--gold:#e5b94f}
+</style>
 </body></html>
