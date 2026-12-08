@@ -1614,13 +1614,18 @@ function getSubjectBank(){
  if(s.includes("علوم"))return BANKS.science;
  return BANKS.science;
 }
+let usingGeneralBank=false;
 function makeQuestions(){
  const key=[grade,track,subject,chapter].join("|");
- return CHAPTER_QUESTIONS[key]||[];
+ const exact=CHAPTER_QUESTIONS[key];
+ usingGeneralBank=!Array.isArray(exact)||exact.length===0;
+ if(!usingGeneralBank)return exact;
+ const general=getSubjectBank();
+ return Array.isArray(general)&&general.length?general.slice(0,5):[];
 }
 function renderQuestion(){
  const q=questions[questionIndex];answered=false;
- $("quizProgress").textContent="سؤال "+fa(questionIndex+1)+" از "+fa(questions.length)+" · پاسخ درست: "+fa(correctCount);
+ $("quizProgress").textContent=(usingGeneralBank?"تمرین پایهٔ درس · ":"سؤال‌های اختصاصی فصل · ")+"سؤال "+fa(questionIndex+1)+" از "+fa(questions.length)+" · پاسخ درست: "+fa(correctCount);
  $("quizProgressBar").style.width=(questionIndex/questions.length*100)+"%";
  $("questionText").textContent=q.text;
  $("answerFeedback").textContent="";
