@@ -274,7 +274,19 @@ CHAPTER_CATALOG["10|trackHuman|کارگاه کارآفرینی و تولید"]=[
 CHAPTER_CATALOG["10|trackMath|آمادگی دفاعی"]=["امنیت و مسئولیت‌پذیری","مدیریت بحران و امداد","پدافند غیرعامل و ایمنی"];
 CHAPTER_CATALOG["10|trackBio|آمادگی دفاعی"]=["امنیت و مسئولیت‌پذیری","مدیریت بحران و امداد","پدافند غیرعامل و ایمنی"];
 CHAPTER_CATALOG["10|trackHuman|آمادگی دفاعی"]=["امنیت و مسئولیت‌پذیری","مدیریت بحران و امداد","پدافند غیرعامل و ایمنی"];
-function chapterList(){return CHAPTER_CATALOG[[selectedGrade,selectedTrack,selectedSubject].join("|")]||null;}
+function chapterList(){
+ const found=CHAPTER_CATALOG[[selectedGrade,selectedTrack,selectedSubject].join("|")];
+ if(found)return found;
+ const practical={
+  "هنر":["طراحی و ترکیب شکل‌ها","رنگ‌آمیزی و شناخت رنگ‌ها","کاردستی با مواد ساده","هنرهای بومی و خلاقیت"],
+  "تربیت بدنی":["آمادگی و گرم‌کردن بدن","تعادل و هماهنگی حرکتی","بازی‌ها و مهارت‌های پایه","سلامت و فعالیت روزانه"],
+  "حرکت و بازی":["آمادگی و گرم‌کردن بدن","تعادل و هماهنگی حرکتی","بازی‌ها و مهارت‌های پایه","سلامت و فعالیت روزانه"],
+  "کار و فناوری":["طراحی و حل مسئله","ابزارها و ایمنی","ساخت و آزمودن یک محصول","فناوری در زندگی روزمره"],
+  "خانه و خانواده":["نظم و همکاری در خانه","بهداشت و ایمنی محیط","تغذیه و نگهداری مواد غذایی","برنامه‌ریزی کارهای روزانه"]
+ };
+ const key=Object.keys(practical).find(k=>selectedSubject.includes(k));
+ return key?practical[key]:null;
+}
 function card(title,sub,fn,locked=false){let el=document.createElement("button");el.className="card";el.innerHTML="<strong>"+title+"</strong><small>"+(sub||"")+" </small>";el.onclick=fn;return el}
 function renderGrades(){$("gradesGrid").innerHTML="";gradeNames.forEach(g=>$("gradesGrid").append(card("📘 "+t("grade")+" "+g,g<=8?"عمومی":"",()=>chooseGrade(g))))}
 function chooseGrade(g){selectedGrade=g;selectedTrack="";selectedSubject="";$("tracksSection").classList.toggle("hidden",g<10);$("subjectsSection").classList.add("hidden");$("chaptersSection").classList.add("hidden");$("quizSection").classList.add("hidden");if(g>=10){$("tracksGrid").innerHTML="";trackKeys.forEach(k=>$("tracksGrid").append(card(t(k),"",()=>chooseTrack(k))))}else chooseTrack("general");}
