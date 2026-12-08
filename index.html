@@ -180,6 +180,22 @@ const CHAPTER_CATALOG={
 "7|general|مطالعات اجتماعی":["حقوق و مسئولیت‌های ما","قانون، قانون","مقابله با حوادث","تولید، توزیع، مصرف","محیط زندگی خود را بشناسیم","از زیستگاه‌های ایران حفاظت کنیم","جمعیت و منابع","گردشگری در ایران","سرزمین ما، کاوش در گذشته‌های دور","شکل‌گیری امپراتوری‌های بزرگ در ایران باستان","اوضاع اجتماعی ـ اقتصادی ایران باستان","فرهنگ و تمدن در ایران باستان"],
 
 };
+
+// Humanities track chapter catalogs (chapter-aligned practice)
+CHAPTER_CATALOG["10|trackHuman|تاریخ ۱"]=["تاریخ‌شناسی؛ کاوش در گذشته","جهان در عصر باستان","ایران در عصر باستان"];
+CHAPTER_CATALOG["10|trackHuman|جغرافیای ایران"]=["جغرافیا؛ علمی برای زندگی بهتر","جغرافیای طبیعی ایران","جغرافیای انسانی ایران"];
+CHAPTER_CATALOG["10|trackHuman|جامعه‌شناسی ۱"]=["جهان اجتماعی","فرهنگ و هویت","هویت ایرانی"];
+CHAPTER_CATALOG["10|trackHuman|اقتصاد"]=["اصول انتخاب و هزینهٔ فرصت","بازیگران اصلی در میدان اقتصاد","بازار و نقش دولت"];
+CHAPTER_CATALOG["10|trackHuman|منطق"]=["تفکر و استدلال","مفهوم و مصداق","تعریف و استدلال"];
+CHAPTER_CATALOG["11|trackHuman|تاریخ ۲"]=["ظهور اسلام و گسترش آن","ایران در دورهٔ اسلامی تا صفویه","اروپا در قرون وسطا و عصر جدید"];
+CHAPTER_CATALOG["11|trackHuman|جغرافیا ۲"]=["نواحی طبیعی","نواحی انسانی","نواحی سیاسی"];
+CHAPTER_CATALOG["11|trackHuman|جامعه‌شناسی ۲"]=["فرهنگ جهانی","جهان اجتماعی و تحولات آن","بیداری و هویت اجتماعی"];
+CHAPTER_CATALOG["11|trackHuman|روان‌شناسی"]=["روان‌شناسی و روش مطالعه","احساس، ادراک و توجه","حافظه و یادگیری"];
+CHAPTER_CATALOG["11|trackHuman|فلسفه ۱"]=["چیستی فلسفه و پرسش فلسفی","امکان شناخت","انسان و جهان"];
+CHAPTER_CATALOG["12|trackHuman|تاریخ ۳"]=["ایران در دورهٔ قاجار","نهضت مشروطه و تحولات سیاسی","ایران در دورهٔ معاصر"];
+CHAPTER_CATALOG["12|trackHuman|جغرافیا ۳"]=["ویژگی‌ها و انواع حمل‌ونقل","مدیریت حمل‌ونقل و ایمنی","فنون و مهارت‌های جغرافیایی"];
+CHAPTER_CATALOG["12|trackHuman|جامعه‌شناسی ۳"]=["کنش اجتماعی و معنا","قدرت و نابرابری اجتماعی","معنای زندگی و هویت"];
+CHAPTER_CATALOG["12|trackHuman|فلسفه ۲"]=["جهان علّی و معلولی","کدام تصویر از جهان؟","خدا در فلسفه"];
 function chapterList(){return CHAPTER_CATALOG[[selectedGrade,selectedTrack,selectedSubject].join("|")]||null;}
 function card(title,sub,fn,locked=false){let el=document.createElement("button");el.className="card";el.innerHTML="<strong>"+title+"</strong><small>"+(sub||"")+" </small>";el.onclick=fn;return el}
 function renderGrades(){$("gradesGrid").innerHTML="";gradeNames.forEach(g=>$("gradesGrid").append(card("📘 "+t("grade")+" "+g,g<=8?"عمومی":"",()=>chooseGrade(g))))}
