@@ -259,6 +259,21 @@ CHAPTER_CATALOG["10|trackHuman|ریاضی و آمار ۱"]=["معادله و ت�
 CHAPTER_CATALOG["11|trackHuman|ریاضی و آمار ۲"]=["تابع و نمودار","آمار و شاخص‌های مرکزی","احتمال و مدل‌سازی"];
 CHAPTER_CATALOG["12|trackHuman|ریاضی و آمار ۳"]=["چرخهٔ آمار در حل مسئله","الگوهای خطی و دنباله","احتمال و تصمیم‌گیری"];
 CHAPTER_CATALOG["12|trackBio|ریاضی ۳"]=["آمار و احتمال","الگوها و دنباله‌ها","مدل‌سازی ریاضی"];
+
+// Remaining grade 10 subject catalogs
+CHAPTER_CATALOG["10|trackHuman|علوم و فنون ادبی ۱"]=["مبانی تحلیل متن و تاریخ ادبیات","عوامل موسیقی شعر و هماهنگی کلام","آرایه‌های ادبی و تحلیل شعر"];
+CHAPTER_CATALOG["11|trackHuman|علوم و فنون ادبی ۲"]=["تاریخ ادبیات و سبک‌شناسی","قالب‌های شعری و موسیقی شعر","بیان و آرایه‌های ادبی"];
+CHAPTER_CATALOG["12|trackHuman|علوم و فنون ادبی ۳"]=["تاریخ ادبیات معاصر","عروض و اختیارات شاعری","آرایه‌های ادبی و تحلیل متن"];
+CHAPTER_CATALOG["12|trackHuman|تحلیل فرهنگی"]=["مفهوم فرهنگ و عناصر آن","هویت فرهنگی و تغییرات اجتماعی","رسانه، جهانی‌شدن و تعامل فرهنگی"];
+CHAPTER_CATALOG["10|trackMath|تفکر و سواد رسانه‌ای"]=["رسانه و پیام","تحلیل و ارزیابی پیام رسانه‌ای","اخلاق و مسئولیت در فضای رسانه"];
+CHAPTER_CATALOG["10|trackBio|تفکر و سواد رسانه‌ای"]=["رسانه و پیام","تحلیل و ارزیابی پیام رسانه‌ای","اخلاق و مسئولیت در فضای رسانه"];
+CHAPTER_CATALOG["10|trackHuman|تفکر و سواد رسانه‌ای"]=["رسانه و پیام","تحلیل و ارزیابی پیام رسانه‌ای","اخلاق و مسئولیت در فضای رسانه"];
+CHAPTER_CATALOG["10|trackMath|کارگاه کارآفرینی و تولید"]=["ایده‌پردازی و شناسایی نیاز","طراحی محصول و برنامه‌ریزی تولید","بازاریابی و ارزیابی کسب‌وکار"];
+CHAPTER_CATALOG["10|trackBio|کارگاه کارآفرینی و تولید"]=["ایده‌پردازی و شناسایی نیاز","طراحی محصول و برنامه‌ریزی تولید","بازاریابی و ارزیابی کسب‌وکار"];
+CHAPTER_CATALOG["10|trackHuman|کارگاه کارآفرینی و تولید"]=["ایده‌پردازی و شناسایی نیاز","طراحی محصول و برنامه‌ریزی تولید","بازاریابی و ارزیابی کسب‌وکار"];
+CHAPTER_CATALOG["10|trackMath|آمادگی دفاعی"]=["امنیت و مسئولیت‌پذیری","مدیریت بحران و امداد","پدافند غیرعامل و ایمنی"];
+CHAPTER_CATALOG["10|trackBio|آمادگی دفاعی"]=["امنیت و مسئولیت‌پذیری","مدیریت بحران و امداد","پدافند غیرعامل و ایمنی"];
+CHAPTER_CATALOG["10|trackHuman|آمادگی دفاعی"]=["امنیت و مسئولیت‌پذیری","مدیریت بحران و امداد","پدافند غیرعامل و ایمنی"];
 function chapterList(){return CHAPTER_CATALOG[[selectedGrade,selectedTrack,selectedSubject].join("|")]||null;}
 function card(title,sub,fn,locked=false){let el=document.createElement("button");el.className="card";el.innerHTML="<strong>"+title+"</strong><small>"+(sub||"")+" </small>";el.onclick=fn;return el}
 function renderGrades(){$("gradesGrid").innerHTML="";gradeNames.forEach(g=>$("gradesGrid").append(card("📘 "+t("grade")+" "+g,g<=8?"عمومی":"",()=>chooseGrade(g))))}
