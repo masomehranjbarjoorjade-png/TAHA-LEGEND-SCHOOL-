@@ -21,24 +21,50 @@ h2{font-size:19px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repea
 <section class="quiz hidden" id="quizPanel"><h2 id="quizTitle">آزمون تمرینی</h2><div class="small" id="quizMeta"></div><div class="question" id="question"></div><div class="answers" id="answers"></div><div class="feedback" id="feedback"></div><button class="btn" id="next" disabled>سؤال بعدی</button></section>
 <footer>منبع تطبیق عنوان و محتوای کتاب‌ها: <a href="https://chap.sch.ir/" target="_blank" rel="noopener">پایگاه رسمی کتاب‌های درسی</a>. نمونه‌سؤال‌ها در این بخش تألیفی‌اند و برای تمرین طراحی شده‌اند.</footer>
 </div>
+<script src="./hamyar-bank.js?v=20261208"></script>
 <script>
-const elementary=['فارسی','نگارش','ریاضی','علوم تجربی','قرآن','هدیه‌های آسمان','مطالعات اجتماعی','هنر','تربیت بدنی'];
-const middle=['فارسی','نگارش','ریاضی','علوم تجربی','مطالعات اجتماعی','پیام‌های آسمان','قرآن','عربی','زبان انگلیسی','کار و فناوری','فرهنگ و هنر','تربیت بدنی'];
-const general=['فارسی','نگارش','دین و زندگی','عربی','زبان انگلیسی','آمادگی دفاعی','سلامت و بهداشت'];
+const elementary={
+1:["آموزش قرآن","ریاضی","علوم تجربی","فارسی","نگارش فارسی"],
+2:["ریاضی","علوم تجربی","آموزش قرآن","فارسی","نگارش فارسی","هدیه‌های آسمان"],
+3:["ریاضی","علوم تجربی","فارسی","نگارش فارسی","هدیه‌های آسمان","مطالعات اجتماعی"],
+4:["ریاضی","علوم تجربی","آموزش قرآن","فارسی","نگارش","هدیه‌های آسمان","مطالعات اجتماعی"],
+5:["ریاضی","علوم تجربی","آموزش قرآن","فارسی","نگارش","هدیه‌های آسمان","مطالعات اجتماعی"],
+6:["ریاضی","علوم تجربی","آموزش قرآن","فارسی","نگارش","تفکر و پژوهش","هدیه‌های آسمان","مطالعات اجتماعی","کار و فناوری"],
+7:["ریاضی","علوم تجربی","قرآن","فارسی","نگارش","پیام‌های آسمانی","از من تا خدا","مطالعات اجتماعی","عربی","زبان انگلیسی","تفکر و سبک زندگی","کار و فناوری"],
+8:["ریاضی","علوم تجربی","قرآن","فارسی","نگارش","پیام‌های آسمانی","از من تا خدا","مطالعات اجتماعی","عربی","زبان انگلیسی","تفکر و سبک زندگی","کار و فناوری"],
+9:["ریاضی","علوم تجربی","قرآن","فارسی","نگارش","پیام‌های آسمانی","از من تا خدا","مطالعات اجتماعی","آمادگی دفاعی","عربی","زبان انگلیسی","کار و فناوری"]
+};
+const sharedHigh={
+10:["فارسی ۱","نگارش ۱","دین و زندگی ۱","زبان انگلیسی ۱","کتاب کار زبان انگلیسی ۱","عربی، زبان قرآن ۱","تفکر و سواد رسانه‌ای","آمادگی دفاعی","آزمایشگاه علوم تجربی","جغرافیا"],
+11:["فارسی ۲","نگارش ۲","دین و زندگی ۲","زبان انگلیسی ۲","کتاب کار زبان انگلیسی ۲","عربی، زبان قرآن ۲","آزمایشگاه علوم تجربی","تاریخ","انسان و محیط زیست"],
+12:["فارسی ۳","نگارش ۳","دین و زندگی ۳","زبان انگلیسی ۳","کتاب کار زبان انگلیسی ۳","عربی، زبان قرآن ۳","سلامت و بهداشت","هویت اجتماعی"]
+};
 const high={
-'ریاضی فیزیک':['ریاضی','فیزیک','شیمی','هندسه','آمار و احتمال','حسابان','گسسته'],
-'علوم تجربی':['زیست‌شناسی','شیمی','فیزیک','ریاضی','زمین‌شناسی'],
-'علوم انسانی':['علوم و فنون ادبی','جامعه‌شناسی','تاریخ','جغرافیا','اقتصاد','منطق','فلسفه','ریاضی و آمار','روان‌شناسی']
+10:{
+"ریاضی فیزیک":["ریاضی ۱","هندسه ۱","فیزیک ۱","شیمی ۱"],
+"علوم تجربی":["زیست‌شناسی ۱","ریاضی ۱","فیزیک ۱","شیمی ۱"],
+"علوم انسانی":["ریاضی و آمار ۱","علوم و فنون ادبی ۱","جامعه‌شناسی ۱","اقتصاد","منطق","تاریخ ۱","جغرافیای ایران"]
+},
+11:{
+"ریاضی فیزیک":["حسابان ۱","هندسه ۲","آمار و احتمال","فیزیک ۲","شیمی ۲"],
+"علوم تجربی":["زیست‌شناسی ۲","ریاضی ۲","فیزیک ۲","شیمی ۲","زمین‌شناسی"],
+"علوم انسانی":["ریاضی و آمار ۲","علوم و فنون ادبی ۲","جامعه‌شناسی ۲","روان‌شناسی","فلسفه ۱","تاریخ ۲","جغرافیا ۲"]
+},
+12:{
+"ریاضی فیزیک":["حسابان ۲","هندسه ۳","ریاضیات گسسته","فیزیک ۳","شیمی ۳"],
+"علوم تجربی":["زیست‌شناسی ۳","ریاضی ۳","فیزیک ۳","شیمی ۳"],
+"علوم انسانی":["ریاضی و آمار ۳","علوم و فنون ادبی ۳","جامعه‌شناسی ۳","تحلیل فرهنگی","فلسفه ۲","تاریخ ۳","جغرافیا ۳"]
+}
 };
 const grade=document.getElementById('grade'),track=document.getElementById('track'),trackBox=document.getElementById('trackBox'),subjects=document.getElementById('subjects'),study=document.getElementById('studyPanel'),units=document.getElementById('units'),filter=document.getElementById('filter');
 for(let n=1;n<=12;n++){let o=document.createElement('option');o.value=n;o.textContent='پایه '+new Intl.NumberFormat('fa-IR').format(n);grade.append(o)}
 grade.value='7';
-function currentSubjects(){let g=+grade.value;if(g<=6)return elementary.map(x=>({name:x,type:'general'}));if(g<=9)return middle.map(x=>({name:x,type:'general'}));return [...general.map(x=>({name:x,type:'general'})),...(high[track.value]||[]).map(x=>({name:x,type:'special'}))]}
+function currentSubjects(){let g=+grade.value;if(g<=9)return (elementary[g]||[]).map(x=>({name:x,type:'general'}));return [...(sharedHigh[g]||[]).map(x=>({name:x,type:'general'})),...(high[g]?.[track.value]||[]).map(x=>({name:x,type:'special'}))]}
 function render(){let g=+grade.value;trackBox.classList.toggle('hidden',g<10);document.getElementById('gradeTitle').textContent='درس‌های پایه '+new Intl.NumberFormat('fa-IR').format(g)+(g>=10?' • رشته '+track.value:'');subjects.innerHTML='';study.classList.add('hidden');document.getElementById('quizPanel').classList.add('hidden');currentSubjects().filter(s=>filter.value==='all'||s.type===filter.value).forEach((s,i)=>{let el=document.createElement('article');el.className='subject';el.innerHTML='<div class="tag">'+(s.type==='special'?'درس تخصصی':'درس عمومی')+'</div><h3>'+s.name+'</h3><div class="small">مطالعه درس • تمرین • آزمون</div>';el.onclick=()=>openSubject(s,el);subjects.append(el)})}
-function openSubject(s,el){document.querySelectorAll('.subject').forEach(x=>x.classList.remove('active'));el.classList.add('active');study.classList.remove('hidden');document.getElementById('subjectTitle').textContent='📘 '+s.name;document.getElementById('subjectDesc').textContent='پایه '+grade.value+(+grade.value>=10?'، رشته '+track.value:'')+' — مسیر یادگیری و تمرین';units.innerHTML='';['آموزش و نکته‌های درس','پرسش از متن و مفاهیم','تمرین‌های تشریحی و مسئله','آزمون چهارگزینه‌ای و جمع‌بندی'].forEach((name,i)=>{let card=document.createElement('article');card.className='unit';card.innerHTML='<div class="tag">بخش '+(i+1)+'</div><h3>'+name+'</h3><p>محتوای تمرینیِ تألیفی متناسب با درس '+s.name+'؛ برای مطالعه مرحله‌ای و سنجش یادگیری.</p><button class="btn">شروع تمرین</button>';card.querySelector('button').onclick=()=>startQuiz(s,name);units.append(card)});study.scrollIntoView({behavior:'smooth',block:'start'})}
+function openSubject(s,el){document.querySelectorAll('.subject').forEach(x=>x.classList.remove('active'));el.classList.add('active');study.classList.remove('hidden');document.getElementById('subjectTitle').textContent='📘 '+s.name;document.getElementById('subjectDesc').textContent='پایه '+grade.value+(+grade.value>=10?'، رشته '+track.value:'')+' — مسیر یادگیری و تمرین';units.innerHTML='';['آموزش و نکته‌های درس','پرسش از متن و مفاهیم','تمرین‌های تشریحی و مسئله','آزمون چهارگزینه‌ای و جمع‌بندی'].forEach((name,i)=>{let card=document.createElement('article');card.className='unit';card.innerHTML='<div class="tag">بخش '+(i+1)+'</div><h3>'+name+'</h3><p>محتوای تمرینیِ تألیفی متناسب با درس '+s.name+'؛ برای مطالعه مرحله‌ای و سنجش یادگیری.</p><button class="btn">شروع تمرین</button>';card.querySelector('button').onclick=()=>startQuiz(s,name,i);units.append(card)});study.scrollIntoView({behavior:'smooth',block:'start'})}
 let qIndex=0,score=0,questions=[];
-function startQuiz(s,unit){questions=makeQuestions(s.name);qIndex=0;score=0;document.getElementById('quizPanel').classList.remove('hidden');document.getElementById('quizTitle').textContent='آزمون '+s.name+' — '+unit;document.getElementById('quizMeta').textContent='نمونه تمرینی تألیفی • '+questions.length+' سؤال';showQuestion();document.getElementById('quizPanel').scrollIntoView({behavior:'smooth'})}
-function makeQuestions(subject){const bank={
+function startQuiz(s,unit,unitIndex){questions=makeQuestions(s.name,unitIndex+1);qIndex=0;score=0;document.getElementById('quizPanel').classList.remove('hidden');document.getElementById('quizTitle').textContent='آزمون '+s.name+' — '+unit;document.getElementById('quizMeta').textContent='سؤال‌های تألیفی هم‌راستا با فهرست همیار • '+questions.length+' سؤال';showQuestion();document.getElementById('quizPanel').scrollIntoView({behavior:'smooth'})}
+function makeQuestions(subject,unitNumber){const aligned=window.TAHA_HAMYAR_BANK&&window.TAHA_HAMYAR_BANK.getQuestions(+grade.value,track.value,subject,unitNumber||1,"","curriculum");if(aligned&&aligned.length)return aligned.map(x=>({q:x.text,a:x.options,c:x.correct,e:x.explanation}));const bank={
 'ریاضی':[{q:'حاصل ۱۲ + ۸ × ۲ کدام است؟',a:['۴۰','۲۸','۳۲','۲۰'],c:1,e:'ابتدا ضرب انجام می‌شود: ۸×۲=۱۶ و سپس ۱۲+۱۶=۲۸.'},{q:'اگر x+7=15 باشد، x چند است؟',a:['۶','۷','۸','۹'],c:2,e:'با کم کردن ۷ از دو طرف، x=۸ به دست می‌آید.'}],
 'علوم تجربی':[{q:'کدام گزینه برای مشاهده دقیق‌تر یک پدیده علمی مناسب‌تر است؟',a:['حدس بدون بررسی','ثبت منظم مشاهدات','نادیده گرفتن داده‌ها','تکرار نکردن آزمایش'],c:1,e:'ثبت منظم مشاهدات به مقایسه و نتیجه‌گیری کمک می‌کند.'},{q:'تبدیل مایع به گاز چه نام دارد؟',a:['میعان','انجماد','تبخیر','ذوب'],c:2,e:'تبدیل مایع به گاز تبخیر نام دارد.'}],
 'فارسی':[{q:'کدام گزینه به معنی «کوشش» نزدیک‌تر است؟',a:['تلاش','آرامش','خاموشی','اندوه'],c:0,e:'تلاش هم‌معنی کوشش است.'},{q:'در جمله «دانش‌آموز کتاب را خواند»، نهاد کدام است؟',a:['کتاب','را','خواند','دانش‌آموز'],c:3,e:'کسی که کار را انجام می‌دهد نهاد جمله است.'}],
