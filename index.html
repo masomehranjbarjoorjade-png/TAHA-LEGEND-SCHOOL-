@@ -565,4 +565,18 @@ function useNameTicket(){if(!profile)return;if((state.nameTickets||0)<1){alert('
 .tag,.pill{background:#242017!important;border-color:#a47b2c!important;color:#ffe7a7!important}
 body{--gold:#e5b94f}
 </style>
+
+<style id="high-contrast-action-labels">
+/* Keep lesson, adventure and settings actions legible regardless of selected page theme */
+header button,.top button,.card button,.rank button,.settings-card button,.name-card button,
+#gradesSection button,#subjectsSection button,.chapter-card button,.book-card button{
+ background:linear-gradient(145deg,#28231a,#111)!important;
+ color:#fff!important;border:1px solid #e0b84f!important;text-shadow:0 1px 1px #000;
+}
+.card button:disabled,.rank button:disabled{opacity:.55}
+.settings-card h2,.settings-card h3,.settings-card label,.settings-card p,
+.name-card h2,.name-card p{color:#fff!important}
+.settings-card .secondary,.name-tools button,.name-options button{color:#fff!important}
+#signup .formline button{color:#fff!important}
+</style>
 </body></html>
