@@ -1,12 +1,12 @@
 {
-  "id": "./",
-  "name": "TAHA LEGEND SCHOOL 2",
+  "id": "https://masomehranjbarjojade-png.github.io/TAHA-LEGEND-SCHOOL-/",
+  "name": "TAHA LEGEND SCHOOL",
   "short_name": "TAHA SCHOOL",
   "description": "مدرسهٔ هوشمند پایه‌های اول تا دوازدهم؛ درس‌ها، تمرین‌ها و آزمون‌ها",
   "lang": "fa",
   "dir": "rtl",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "https://masomehranjbarjojade-png.github.io/TAHA-LEGEND-SCHOOL-/",
+  "scope": "https://masomehranjbarjojade-png.github.io/TAHA-LEGEND-SCHOOL-/",
   "display": "standalone",
   "display_override": [
     "standalone",
