@@ -33,6 +33,14 @@
   <p class="muted" id="adventureStoryText">برای عبور از این قلمرو به سؤال‌ها پاسخ بده.</p>
   <button class="btn" type="button" onclick="beginAdventure()">🚀 شروع ماجراجویی</button>
  </div>
+ <div id="practicalArea" class="hidden" style="margin-top:18px;padding:18px;border:1px solid #4774a8;border-radius:16px;background:linear-gradient(145deg,#142b46,#101b30)">
+  <div style="font-size:34px" id="practicalIcon">🎨</div>
+  <h3 id="practicalTitle" class="title" style="font-size:20px">فعالیت عملی امروز</h3>
+  <p id="practicalIntro" class="muted"></p>
+  <div id="practicalSteps" style="display:grid;gap:10px"></div>
+  <p class="muted" id="practicalSafety"></p>
+  <button class="btn" type="button" onclick="finishPracticalActivity()">✅ ثبت انجام فعالیت امروز</button>
+ </div>
  <div id="quizArea" class="hidden" style="margin-top:18px">
   <div class="progress"><span id="quizProgressBar"></span></div>
   <div class="muted" id="quizProgress"></div>
@@ -194,7 +202,17 @@ CHAPTER_CATALOG["10|trackMath|آمادگی دفاعی"]=["امنیت و مسئو
 CHAPTER_CATALOG["10|trackBio|آمادگی دفاعی"]=["امنیت و مسئولیت‌پذیری","مدیریت بحران و امداد","پدافند غیرعامل و ایمنی"];
 CHAPTER_CATALOG["10|trackHuman|آمادگی دفاعی"]=["امنیت و مسئولیت‌پذیری","مدیریت بحران و امداد","پدافند غیرعامل و ایمنی"];
 const chapterTitles=CHAPTER_CATALOG[[grade,track,subject].join("|")]||null;
-const chapterTitle=chapterTitles&&chapterTitles[chapter-1]||"";
+const PRACTICAL_CHAPTERS={
+ "هنر":["طراحی و ترکیب شکل‌ها","رنگ‌آمیزی و شناخت رنگ‌ها","کاردستی با مواد ساده","هنرهای بومی و خلاقیت"],
+ "فرهنگ و هنر":["طراحی و ترکیب شکل‌ها","رنگ‌آمیزی و شناخت رنگ‌ها","کاردستی با مواد ساده","هنرهای بومی و خلاقیت"],
+ "تربیت بدنی":["آمادگی و گرم‌کردن بدن","تعادل و هماهنگی حرکتی","بازی‌ها و مهارت‌های پایه","سلامت و فعالیت روزانه"],
+ "حرکت و بازی":["آمادگی و گرم‌کردن بدن","تعادل و هماهنگی حرکتی","بازی‌ها و مهارت‌های پایه","سلامت و فعالیت روزانه"],
+ "کار و فناوری":["طراحی و حل مسئله","ابزارها و ایمنی","ساخت و آزمودن یک محصول","فناوری در زندگی روزمره"],
+ "خانه و خانواده":["نظم و همکاری در خانه","بهداشت و ایمنی محیط","تغذیه و نگهداری مواد غذایی","برنامه‌ریزی کارهای روزانه"]
+};
+const practicalKey=Object.keys(PRACTICAL_CHAPTERS).find(k=>subject.includes(k));
+let chapterTitle=chapterTitles&&chapterTitles[chapter-1]||"";
+if(!chapterTitle&&practicalKey)chapterTitle=PRACTICAL_CHAPTERS[practicalKey][(chapter-1)%PRACTICAL_CHAPTERS[practicalKey].length];
 const accountKey="tahaLegendSchool2Accounts",userKey="tls2_active_user";
 const username=localStorage.getItem(userKey);
 let selectedStage=0,selectedDifficulty="",record=null,questions=[],questionIndex=0,correctCount=0,answered=false,rewardEligible=false;
@@ -251,8 +269,40 @@ function setDifficulty(v){
 }
 function beginAdventure(){
  questions=makeQuestions();questionIndex=0;correctCount=0;answered=false;
+ if(practicalKey){renderPracticalActivity();return;}
  if(!questions.length){$("adventureStory").classList.add("hidden");$("stageStatus").textContent="سؤال‌های اختصاصی این فصل هنوز آماده نشده‌اند. سؤال عمومی یا تکراری نمایش داده نمی‌شود تا تمرین با محتوای اشتباه انجام نشود.";return;}
  $("adventureStory").classList.add("hidden");$("quizArea").classList.remove("hidden");renderQuestion();
+}
+function renderPracticalActivity(){
+ $("adventureStory").classList.add("hidden");$("quizArea").classList.add("hidden");$("practicalArea").classList.remove("hidden");
+ const art=practicalKey==="هنر"||practicalKey==="فرهنگ و هنر";
+ const pe=practicalKey==="تربیت بدنی"||practicalKey==="حرکت و بازی";
+ $("practicalIcon").textContent=art?"🎨":pe?"🤸":"🛠️";
+ $("practicalTitle").textContent=(pe?"تمرین حرکتی روزانه":art?"کار هنری امروز":"فعالیت مهارتی امروز")+" · "+chapterTitle;
+ $("practicalIntro").textContent=pe?"این برنامهٔ کوتاه را با آرامش و در فضای امن انجام بده. لازم نیست سریع انجامش بدهی.":art?"وسایل ساده و در دسترس کافی است؛ هدف تمرین خلاقیت است، نه بی‌نقص بودن نقاشی.":"با وسایل بی‌خطر و در دسترس، فعالیت را مرحله‌به‌مرحله انجام بده.";
+ const steps=pe?[
+  ["🚶","راه‌رفتن آرام درجا","۱۵ قدم؛ با ریتم راحت"],
+  ["🔄","چرخش آرام شانه‌ها","۱۵ بار، بدون فشار"],
+  ["↔️","قدم‌برداشتن به طرفین","۱۵ قدم کوتاه، با حفظ تعادل"]
+ ]:art?[
+  ["✏️","یک منظرهٔ ساده بکش","یک خانه، درخت و خورشید را با شکل‌های هندسی طراحی کن"],
+  ["🖍️","رنگ‌ها را انتخاب کن","از سه رنگ دلخواه استفاده کن و بخش‌های تصویر را رنگ بزن"],
+  ["📝","جزئیات اضافه کن","برای تصویرت عنوان بگذار و یک جمله درباره‌اش بنویس"]
+ ]:[
+  ["💡","یک مسئله انتخاب کن","مثلاً مرتب‌کردن میز مطالعه یا نگهداری مدادها"],
+  ["📐","طرح ساده بکش","شکل وسیله یا راه‌حل خودت را روی کاغذ مشخص کن"],
+  ["🔍","بررسی و اصلاح کن","با کمک بزرگ‌تر، طرح را از نظر کاربرد و ایمنی بررسی کن"]
+ ];
+ $("practicalSteps").innerHTML="";
+ steps.forEach((item,index)=>{const row=document.createElement("div");row.style.cssText="display:flex;gap:12px;align-items:flex-start;padding:12px;background:#0b1729;border:1px solid #2c4568;border-radius:12px";const icon=document.createElement("span");icon.textContent=item[0];icon.style.fontSize="25px";const body=document.createElement("div");const title=document.createElement("strong");title.textContent=(index+1)+". "+item[1];const detail=document.createElement("div");detail.className="muted";detail.textContent=item[2];body.append(title,detail);row.append(icon,body);$("practicalSteps").append(row)});
+ $("practicalSafety").textContent=pe?"اگر احساس درد، سرگیجه یا ناراحتی کردی، تمرین را متوقف کن. این فعالیت جایگزین ورزش تخصصی یا برنامهٔ مربی نیست.":art?"می‌توانی از مداد و کاغذ معمولی استفاده کنی؛ از ابزار تیز یا مواد ناشناخته استفاده نکن.":"از ابزار تیز، برق یا مواد ناشناخته استفاده نکن و برای کارهای نیازمند ابزار از بزرگ‌تر کمک بگیر.";
+}
+function finishPracticalActivity(){
+ const done=completed();
+ if(selectedStage===done+1)record.stageProgress[progressKey]=selectedStage;
+ if(!saveRecord()){alert("ذخیره انجام نشد. فضای ذخیره‌سازی مرورگر را بررسی کن.");return;}
+ $("practicalArea").classList.add("hidden");$("detailPanel").classList.add("hidden");$("mapPanel").classList.remove("hidden");render();
+ $("progressText").textContent="فعالیت عملی ثبت شد · مرحله‌های تکمیل‌شده: "+fa(completed())+" از ۱۰";
 }
 function makeQuestion(text,options,correct,explanation){
  return {text:text,options:options.map(String),correct:correct,explanation:explanation};
